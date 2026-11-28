@@ -38,7 +38,6 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_procurement_auction.
 
 ```text
 vickrey Multi-Attribute Procurement & Anti-Shirking Benchmark (N = 4000 episodes)
-Runtime: 128.60 ms
 ------------------------------------------------------------------------------------
 Mechanism                      Mean Spend     Shirk Rate   Mean Principal Surplus
 ------------------------------------------------------------------------------------
@@ -47,6 +46,10 @@ Unverified First-Score              11.45         100.0%                    46.3
 Lowest-Ask Routing                   1.38         100.0%                    41.98
 ------------------------------------------------------------------------------------
 ```
+
+<!-- bench-provenance:start -->
+> **Library time:** median **117.10 ms** (IQR 85.19–130.34 ms) over 5 runs · wall time 339.60 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+<!-- bench-provenance:end -->
 
 ---
 

@@ -25,7 +25,9 @@ def u01(seed: int) -> float:
 
 
 def run_benchmark() -> None:
+    t_wall0 = time.perf_counter()
     n_episodes = 4_000
+    t_lib = time.perf_counter()
     auction = vickrey.ScoreAuction(
         quality_weight=120.0,
         quality_exponent=1.0,
@@ -35,6 +37,7 @@ def run_benchmark() -> None:
         min_quality=0.55,
         max_latency=12.0,
     )
+    lib_s = time.perf_counter() - t_lib
 
     # Pre-generate 4,000 episodes of 6 competing external A2A / model vendors:
     # Each vendor i has (id, honest_q, shirk_q, latency, honest_cost, shirk_cost, bond_cap)
@@ -62,7 +65,6 @@ def run_benchmark() -> None:
     fp_rate = 0.02
     fn_rate = 0.06
 
-    t0 = time.perf_counter()
     vk_surplus = 0.0
     vk_shirk_rate = 0
     vk_spend = 0.0
@@ -73,6 +75,7 @@ def run_benchmark() -> None:
         bids = []
         v_map = {}
         for vid, hq, sq, lat, hc, sc, bond in vendors:
+            t_lib = time.perf_counter()
             esc = vickrey.optimize_escrow_schedule(
                 honest_cost=hc,
                 shirk_cost=sc,
@@ -81,22 +84,26 @@ def run_benchmark() -> None:
                 fp_rate=fp_rate,
                 fn_rate=fn_rate,
             )
-            bids.append(
-                vickrey.AttributeBid(vid, quality=hq, latency=lat, ask_price=esc.total_governance_cost)
-            )
+            bid = vickrey.AttributeBid(vid, quality=hq, latency=lat, ask_price=esc.total_governance_cost)
+            lib_s += time.perf_counter() - t_lib
+            bids.append(bid)
             v_map[vid] = (hq, lat)
         all_bid_batches.append(bids)
         all_vmaps.append(v_map)
 
+    t_lib = time.perf_counter()
     cleared_all = auction.clear_batch(all_bid_batches)
+    lib_s += time.perf_counter() - t_lib
     for res, v_map in zip(cleared_all, all_vmaps):
         assert res.winner_id is not None
         hq, lat = v_map[res.winner_id]
+        t_lib = time.perf_counter()
         gross_val = auction.evaluate_valuation(hq, lat)
+        lib_s += time.perf_counter() - t_lib
         vk_spend += res.clearing_payment
         vk_surplus += gross_val - res.clearing_payment
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    elapsed_ms = lib_s * 1000.0
 
     # Baseline 2: Lowest-Ask Routing (no escrow -> rational vendor shirks if shirk_cost < honest_cost!)
     low_surplus = 0.0
@@ -128,9 +135,11 @@ def run_benchmark() -> None:
         unver_spend += ask_u
         unver_surplus += auction.evaluate_valuation(sq_u, lat_u) - ask_u
 
+    wall_ms = (time.perf_counter() - t_wall0) * 1000.0
     print(
         f"vickrey Multi-Attribute Procurement & Anti-Shirking Benchmark (N = {n_episodes} episodes)\n"
         f"Runtime: {elapsed_ms:.2f} ms\n"
+        f"Wall time: {wall_ms:.2f} ms (incl. baselines & data generation)\n"
         f"------------------------------------------------------------------------------------\n"
         f"{'Mechanism':<28} {'Mean Spend':>12} {'Shirk Rate':>14} {'Mean Principal Surplus':>24}\n"
         f"------------------------------------------------------------------------------------\n"

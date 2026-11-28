@@ -1,0 +1,32 @@
+{
+  "bench_script": "benchmarks/bench_procurement_auction.py",
+  "iqr_library_ms": [
+    85.195,
+    130.34
+  ],
+  "machine": {
+    "cpu": "Apple M3 Max",
+    "loadavg": [
+      112.26904296875,
+      103.4033203125,
+      115.544921875
+    ],
+    "platform": "macOS-14.6-arm64-arm-64bit",
+    "python": "3.12.7",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+  },
+  "measured_at_parent_sha": "staged-in-scratch",
+  "measured_on": "2026-11-28",
+  "median_library_ms": 117.1,
+  "median_wall_ms": 339.6,
+  "repo": "vickrey",
+  "runs_library_ms": [
+    141.05,
+    64.31,
+    119.63,
+    106.08,
+    117.1
+  ],
+  "stdout": "vickrey Multi-Attribute Procurement & Anti-Shirking Benchmark (N = 4000 episodes)\nRuntime: 117.10 ms\nWall time: 330.77 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nMechanism                      Mean Spend     Shirk Rate   Mean Principal Surplus\n------------------------------------------------------------------------------------\nvickrey (Che + Escrow)              16.84           0.0%                    94.19\nUnverified First-Score              11.45         100.0%                    46.35\nLowest-Ask Routing                   1.38         100.0%                    41.98\n------------------------------------------------------------------------------------\n",
+  "version": "0.2.0"
+}
