@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="vickrey logo">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#0B0F17" stroke="#1E293B" stroke-width="2"/>
+  <polygon points="64,24 98,44 98,84 64,104 30,84 30,44" fill="#F43F5E" fill-opacity="0.14" stroke="#F43F5E" stroke-width="2.5"/>
+  <path d="M44,76 L58,62 L70,70 L86,46" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="46" r="5" fill="#FBBF24"/>
+</svg>
