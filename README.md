@@ -38,7 +38,7 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_procurement_auction.
 
 ```text
 vickrey Multi-Attribute Procurement & Anti-Shirking Benchmark (N = 4000 episodes)
-Runtime: 1967.92 ms
+Runtime: 128.60 ms
 ------------------------------------------------------------------------------------
 Mechanism                      Mean Spend     Shirk Rate   Mean Principal Surplus
 ------------------------------------------------------------------------------------
@@ -64,6 +64,7 @@ Lowest-Ask Routing                   1.38         100.0%                    41.9
 | [**`myerson`**](https://github.com/david-engelmann/myerson) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
 | **`vickrey`** *(this repo)* | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
 | [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
+| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
 
 ---
 

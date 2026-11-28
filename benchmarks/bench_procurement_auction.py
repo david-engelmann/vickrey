@@ -67,8 +67,9 @@ def run_benchmark() -> None:
     vk_shirk_rate = 0
     vk_spend = 0.0
 
+    all_bid_batches: list[list[vickrey.AttributeBid]] = []
+    all_vmaps: list[dict[str, tuple[float, float]]] = []
     for vendors in episodes:
-        # Under vickrey + anti-shirking escrow, honest execution is IC and truthful cost bidding is DSIC!
         bids = []
         v_map = {}
         for vid, hq, sq, lat, hc, sc, bond in vendors:
@@ -80,14 +81,17 @@ def run_benchmark() -> None:
                 fp_rate=fp_rate,
                 fn_rate=fn_rate,
             )
-            # Effective contractor + audit governance ask incorporates escrow audit overhead
-            eff_ask = esc.total_governance_cost
-            bids.append(vickrey.AttributeBid(vid, quality=hq, latency=lat, ask_price=eff_ask))
-            v_map[vid] = (hq, sq, lat, hc, sc, esc)
+            bids.append(
+                vickrey.AttributeBid(vid, quality=hq, latency=lat, ask_price=esc.total_governance_cost)
+            )
+            v_map[vid] = (hq, lat)
+        all_bid_batches.append(bids)
+        all_vmaps.append(v_map)
 
-        res = auction.clear(bids)
+    cleared_all = auction.clear_batch(all_bid_batches)
+    for res, v_map in zip(cleared_all, all_vmaps):
         assert res.winner_id is not None
-        hq, _, lat, _, _, esc = v_map[res.winner_id]
+        hq, lat = v_map[res.winner_id]
         gross_val = auction.evaluate_valuation(hq, lat)
         vk_spend += res.clearing_payment
         vk_surplus += gross_val - res.clearing_payment

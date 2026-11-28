@@ -716,7 +716,9 @@ pub fn optimize_escrow_schedule(
     // When T_lottery(q) > c_honest, total_cost(q) = T_lottery(q) + q * c_audit = const + q * (c_audit - B_max)!
     // And as soon as T_lottery(q) <= c_honest (at q_kink = ((1 - alpha)*Delta_c/power - c_honest) / B_max),
     // rent hits ZERO and total_cost(q) = c_honest + q * c_audit (strictly increasing in q)!
-    // We evaluate closed-form candidate kink points + golden-section verification on [1e-4, 1.0]!
+    // Exact 4-kink piecewise-linear closed-form optimum over (0, 1]:
+    // Notice T_lottery(q) = (1 - fp_rate) * delta_c / power - q * max_slash_bond is affine in q,
+    // so expected_honest_payment(q) + q * audit_cost is piecewise-linear with at most two interior kinks!
     let mut candidates = vec![1e-4_f64, 1.0_f64];
     if max_slash_bond > 0.0 {
         let q_zero_bonus = (delta_c / (power * max_slash_bond)).clamp(1e-4, 1.0);
@@ -726,9 +728,6 @@ pub fn optimize_escrow_schedule(
             let q_kink = (rent_at_zero / max_slash_bond).clamp(1e-4, 1.0);
             candidates.push(q_kink);
         }
-    }
-    for step in 1..=200 {
-        candidates.push((step as f64) / 200.0);
     }
 
     let mut best: Option<MoralHazardEscrow> = None;
@@ -840,5 +839,11 @@ mod tests {
         let opt = optimize_escrow_schedule(10.0, 2.0, 6.0, 2.0, 0.05, 0.35).unwrap();
         assert!(opt.audit_probability < 1.0);
         assert!(opt.total_governance_cost < esc_low_q.expected_honest_payment + 2.0);
+        // Verify exact 4-kink optimality against a 5,000-point dense grid over [1e-4, 1.0]!
+        for step in 1..=5_000 {
+            let q = (step as f64) / 5_000.0;
+            let e = design_escrow(10.0, 2.0, 6.0, q, 0.05, 0.35).unwrap();
+            assert!(opt.total_governance_cost <= e.expected_honest_payment + q * 2.0 + 1e-11);
+        }
     }
 }

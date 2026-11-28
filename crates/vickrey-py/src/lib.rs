@@ -199,6 +199,30 @@ impl ScoreAuction {
         Ok(ScoreAuctionResult { inner })
     }
 
+    fn clear_batch(
+        &self,
+        py: Python<'_>,
+        batches: Vec<Vec<AttributeBid>>,
+    ) -> PyResult<Vec<ScoreAuctionResult>> {
+        let core_batches: Vec<Vec<core::AttributeBid>> = batches
+            .into_iter()
+            .map(|row| row.into_iter().map(|b| b.inner).collect())
+            .collect();
+        let res = py
+            .allow_threads(|| {
+                let mut out = Vec::with_capacity(core_batches.len());
+                for b in &core_batches {
+                    out.push(self.inner.clear(b)?);
+                }
+                Ok::<Vec<core::ScoreAuctionResult>, core::VickreyError>(out)
+            })
+            .map_err(to_py_err)?;
+        Ok(res
+            .into_iter()
+            .map(|inner| ScoreAuctionResult { inner })
+            .collect())
+    }
+
     fn to_bytes<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
         PyBytes::new(py, &self.inner.to_bytes())
     }
