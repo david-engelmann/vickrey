@@ -679,7 +679,7 @@ pub fn design_escrow(
 }
 
 /// Jointly optimize the spot-audit probability $q_{\text{audit}}^* \in (0, 1]$ and escrow terms
-/// to minimize `expected_honest_payment(q) + q * audit_cost` (trading off `assize` inspection spend
+/// to minimize `expected_honest_payment(q) + q * audit_cost` (trading off `chow` inspection spend
 /// against Laffont–Martimort limited-liability rent!).
 pub fn optimize_escrow_schedule(
     honest_cost: f64,
