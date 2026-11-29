@@ -435,15 +435,26 @@ fn solve_xor_cover_dp(
     let full_mask = (1u32 << num_tasks) - 1;
     let states = 1usize << num_tasks;
     let mut dp = vec![f64::INFINITY; states];
-    let mut parent: Vec<Option<(usize, usize, usize)>> = vec![None; states];
     dp[0] = 0.0;
+
+    // Parent pointers are kept PER BIDDER STAGE: stage_parents[b][mask]
+    // records the transition bidder b applied to reach `mask` from a
+    // pre-stage mask. A single shared parent array is unsound here —
+    // a later stage can overwrite the parent of a mask that an earlier
+    // stage's chain passes through, and reconstruction then returns
+    // two packages from one bidder (an XOR violation whose asks do not
+    // even sum to the DP cost). Found by the Phase 1 brute-force
+    // oracle; see crates/vickrey/tests/phase1_oracles.rs.
+    let mut stage_parents: Vec<Vec<Option<(usize, usize)>>> =
+        Vec::with_capacity(bidders_pkgs.len());
 
     for (b_idx, pkgs) in bidders_pkgs.iter().enumerate() {
         if excluded_bidder == Some(b_idx) {
+            stage_parents.push(vec![None; states]);
             continue;
         }
         let mut next_dp = dp.clone();
-        let mut next_parent = parent.clone();
+        let mut stage_parent: Vec<Option<(usize, usize)>> = vec![None; states];
         for &(pkg_orig_idx, pkg_mask, cost) in pkgs {
             let pkg_mask_u = pkg_mask as usize;
             for (mask, &base) in dp.iter().enumerate() {
@@ -454,12 +465,12 @@ fn solve_xor_cover_dp(
                 let cand = base + cost;
                 if cand < next_dp[combined] - TIE_EPS {
                     next_dp[combined] = cand;
-                    next_parent[combined] = Some((mask, b_idx, pkg_orig_idx));
+                    stage_parent[combined] = Some((mask, pkg_orig_idx));
                 }
             }
         }
         dp = next_dp;
-        parent = next_parent;
+        stage_parents.push(stage_parent);
     }
 
     // Any uncovered tasks in `full_mask ^ mask` can be fulfilled via principal's reserve fallback!
@@ -477,11 +488,17 @@ fn solve_xor_cover_dp(
         }
     }
 
+    // Walk the stages in reverse: at stage b, a recorded parent means
+    // bidder b's package produced the current mask from prev_mask; no
+    // record means the mask's cost was carried through stage b
+    // unchanged. Each bidder therefore appears at most once.
     let mut chosen = Vec::new();
     let mut cur = best_mask;
-    while let Some((prev_mask, b_idx, pkg_orig_idx)) = parent[cur] {
-        chosen.push((b_idx, pkg_orig_idx));
-        cur = prev_mask;
+    for b_idx in (0..bidders_pkgs.len()).rev() {
+        if let Some((prev_mask, pkg_orig_idx)) = stage_parents[b_idx][cur] {
+            chosen.push((b_idx, pkg_orig_idx));
+            cur = prev_mask;
+        }
     }
     chosen.reverse();
     let fallback_mask = full_mask ^ (best_mask as u32);
