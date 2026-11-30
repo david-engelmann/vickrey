@@ -12,7 +12,7 @@ This folder documents the `vickrey` crate and its Python bindings. Every page na
 | [../CHANGELOG.md](../CHANGELOG.md) | Changes by release |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Local checks to run before a pull request |
 
-The API reference for the published crate is also built by docs.rs from the `///` comments in the source.
+Running `cargo doc --no-deps -p vickrey --open` builds the API reference locally from the `///` comments in the source.
 
 ## The three parts
 
