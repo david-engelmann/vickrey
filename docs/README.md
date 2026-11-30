@@ -1,0 +1,21 @@
+# vickrey docs
+
+This folder documents the `vickrey` crate and its Python bindings. Every page names the function in [`crates/vickrey/src/lib.rs`](../crates/vickrey/src/lib.rs) that does the work, so you can read the code behind each statement.
+
+| Page | What it covers |
+| :--- | :--- |
+| [api.md](./api.md) | Each public type and function, its inputs, its result fields and the errors it returns |
+| [../README.md](../README.md) | What the crate does, a run from a clone with its real output, and the scope table |
+| [../crates/vickrey/examples/quickstart.rs](../crates/vickrey/examples/quickstart.rs) | The Rust example shown in the README |
+| [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
+| [../benchmarks/bench_procurement_auction.py](../benchmarks/bench_procurement_auction.py) | The benchmark script, with recorded results in [../benchmarks/results/latest.json](../benchmarks/results/latest.json) |
+| [../CHANGELOG.md](../CHANGELOG.md) | Changes by release |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Local checks to run before a pull request |
+
+The API reference for the published crate is also built by docs.rs from the `///` comments in the source.
+
+## The three parts
+
+1. **Score auction.** A buyer states how much it values quality and latency. Each bid's score is that value minus its ask. The highest eligible score wins and is paid enough that its score drops to the higher of the next eligible score and the reserve score. See `ScoreAuction` in [api.md](./api.md#score-auction).
+2. **VCG procurement.** When the buyer needs several tasks done and contractors bid on bundles, `procure_vcg` finds the cheapest cover and pays each winner its Clarke pivot amount. Tasks nobody covers fall back to a fixed per-task cost. See [api.md](./api.md#vcg-procurement).
+3. **Escrow.** A contractor could save money by delivering lower quality. `design_escrow` and `optimize_escrow_schedule` set a base payment, a bonus on a passed audit and a slash on a failed one, so honest delivery pays the contractor at least as much as shirking even when the verifier makes mistakes. See [api.md](./api.md#escrow).

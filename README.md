@@ -16,6 +16,63 @@
 
 ---
 
+`vickrey` picks the contractor whose quality, latency and price give the buyer the highest score, pays it the price at which its score would fall to the higher of the runner-up's score and the reserve score, and sizes an audit escrow so that delivering the promised quality pays the contractor more than delivering less.
+
+## Run It
+
+From a fresh clone, with a stable Rust toolchain:
+
+```sh
+git clone https://github.com/david-engelmann/vickrey
+cd vickrey
+cargo run -q -p vickrey --example quickstart
+```
+
+Output:
+
+```text
+Winner: Some("frontier_fast") | Payment: 20.50 (ask 14.00)
+VCG payments: {"bundle_specialist": 14.5}
+Optimal escrow q*=0.000, total governance cost=12.00
+```
+
+The example is [`crates/vickrey/examples/quickstart.rs`](./crates/vickrey/examples/quickstart.rs). It clears a three-bid score auction, runs VCG procurement over two tasks with one bundle bid and two single-task bids, and solves for the cheapest audit escrow.
+
+## Scope
+
+| In scope | Entry point |
+| :--- | :--- |
+| Single-contract procurement on quality, latency and price under the Che second-score rule, with a quality floor, an optional latency cap and a reserve score | `ScoreAuction::new`, `ScoreAuction::clear` |
+| Reserve score that maximizes expected buyer surplus for a known score distribution | `optimal_reserve_score`, `empirical_score_atoms` |
+| Exact VCG procurement over XOR bundle bids for 1 to 16 tasks, with a per-task fallback cost | `procure_vcg` |
+| Escrow terms (base payment, pass bonus, fail slash) for a given audit probability and verifier error rates | `design_escrow` |
+| Audit probability and escrow terms chosen together to minimize payment plus audit spend | `optimize_escrow_schedule` |
+| Python bindings for the same API | `crates/vickrey-py` |
+
+| Out of scope | Notes |
+| :--- | :--- |
+| Calling models, running audits or measuring quality | Quality, latency, asks and verifier error rates are inputs you supply |
+| First-price, English or other auction formats | Only the second-score rule and VCG are implemented |
+| VCG procurement over more than 16 tasks | `procure_vcg` returns an error |
+| Networking, bidder discovery and payment settlement | The crate is a pure library with `serde` and `thiserror` as its only dependencies |
+
+## Related Repos
+
+- [`harsanyi`](https://github.com/david-engelmann/harsanyi) assigns credit to agents in a pipeline and prunes the ones that cost more than they add.
+- [`chow`](https://github.com/david-engelmann/chow) routes work through inspection tiers and spot audits.
+- [`deror`](https://github.com/david-engelmann/deror) allocates shared resources without money.
+- [`pigou`](https://github.com/david-engelmann/pigou) prices congestion and admission for shared resources.
+
+## Docs
+
+- [docs/README.md](./docs/README.md) is the docs index.
+- [docs/api.md](./docs/api.md) covers each public function, its inputs and its result fields.
+- [CHANGELOG.md](./CHANGELOG.md) lists changes by release.
+- [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local checks.
+- [SECURITY.md](./SECURITY.md) covers reporting a vulnerability.
+
+---
+
 ## Why `vickrey` Exists
 
 Delegating subtasks across external A2A contractors or competing model providers quoting `(quality, latency, price)` fails in two ways simultaneously: lowest-price routing picks degraded models, while unverified quality claims invite **silent model downgrade ("shirking")** — charging frontier prices while secretly serving a cheap quantized model.
