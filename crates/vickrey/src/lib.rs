@@ -42,6 +42,10 @@ pub enum VickreyError {
     InvalidExponent { name: &'static str, value: f64 },
     #[error("invalid reserve_score: {0} (must be finite)")]
     InvalidReserveScore(f64),
+    #[error("invalid score distribution: {0}")]
+    InvalidScoreDistribution(&'static str),
+    #[error("num_bidders must be >= 1 (got {0})")]
+    InvalidBidderCount(usize),
     #[error("invalid min_quality: {0} (must be finite and in [0, 1])")]
     InvalidMinQuality(f64),
     #[error("invalid max_latency: {0} (must be finite and > 0)")]
@@ -369,6 +373,212 @@ impl ScoreAuction {
         }
         Self::new(qw, qe, lw, le, rs, mq, ml)
     }
+}
+
+/// Optimal Myerson-style reserve score for a [`ScoreAuction`] whose
+/// bid scores are i.i.d. draws from a known distribution, as
+/// computed by [`optimal_reserve_score`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReserveScoreResult {
+    /// The surplus-maximizing reserve score.
+    pub reserve_score: f64,
+    /// Expected principal surplus at the optimum: the expected
+    /// clearing benchmark `max(reserve, S_(2))` over sales, plus
+    /// the outside option weighted by the no-sale probability.
+    pub expected_principal_surplus: f64,
+    /// Probability that at least one bid clears the reserve.
+    pub sale_probability: f64,
+    /// Discrete virtual value of the score distribution at the
+    /// chosen reserve, `psi(s) = s - (1 - F(s)) * (next_gap / p(s))`:
+    /// under a regular distribution the optimum is where the
+    /// virtual value crosses the outside option.
+    pub virtual_value_at_reserve: f64,
+    pub num_bidders: usize,
+}
+
+/// Build the empirical atom distribution of a score sample:
+/// sorted distinct scores paired with their relative frequencies.
+pub fn empirical_score_atoms(samples: &[f64]) -> Result<Vec<(f64, f64)>, VickreyError> {
+    if samples.is_empty() {
+        return Err(VickreyError::InvalidScoreDistribution("empty sample"));
+    }
+    let mut sorted: Vec<f64> = samples.to_vec();
+    for &s in &sorted {
+        if !s.is_finite() {
+            return Err(VickreyError::InvalidScoreDistribution(
+                "non-finite score in sample",
+            ));
+        }
+    }
+    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let total = sorted.len() as f64;
+    let mut atoms: Vec<(f64, f64)> = Vec::new();
+    for s in sorted {
+        if let Some(last) = atoms.last_mut() {
+            if last.0 == s {
+                last.1 += 1.0 / total;
+                continue;
+            }
+        }
+        atoms.push((s, 1.0 / total));
+    }
+    Ok(atoms)
+}
+
+/// A validated score atom distribution: sorted distinct scores,
+/// normalized probabilities, and their cumulative distribution.
+struct NormalizedAtoms {
+    scores: Vec<f64>,
+    probs: Vec<f64>,
+    cdf: Vec<f64>,
+}
+
+/// Validate, merge, sort, and normalize a score atom distribution.
+fn normalize_score_atoms(score_atoms: &[(f64, f64)]) -> Result<NormalizedAtoms, VickreyError> {
+    if score_atoms.is_empty() {
+        return Err(VickreyError::InvalidScoreDistribution("no atoms"));
+    }
+    let mut atoms: Vec<(f64, f64)> = score_atoms.to_vec();
+    for &(s, p) in &atoms {
+        if !s.is_finite() {
+            return Err(VickreyError::InvalidScoreDistribution("non-finite score"));
+        }
+        if !p.is_finite() || p <= 0.0 {
+            return Err(VickreyError::InvalidScoreDistribution(
+                "probabilities must be finite and > 0",
+            ));
+        }
+    }
+    atoms.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    let mut scores: Vec<f64> = Vec::with_capacity(atoms.len());
+    let mut probs: Vec<f64> = Vec::with_capacity(atoms.len());
+    for (s, p) in atoms {
+        if let Some(last) = scores.last() {
+            if *last == s {
+                *probs.last_mut().unwrap() += p;
+                continue;
+            }
+        }
+        scores.push(s);
+        probs.push(p);
+    }
+    let total: f64 = probs.iter().sum();
+    if (total - 1.0).abs() > 1e-6 {
+        return Err(VickreyError::InvalidScoreDistribution(
+            "probabilities must sum to 1",
+        ));
+    }
+    let mut cdf = Vec::with_capacity(probs.len());
+    let mut acc = 0.0;
+    for &p in &probs {
+        acc += p / total;
+        cdf.push(acc);
+    }
+    let probs: Vec<f64> = probs.iter().map(|p| p / total).collect();
+    Ok(NormalizedAtoms { scores, probs, cdf })
+}
+
+/// Expected principal surplus and sale probability at reserve `r`.
+fn surplus_at_reserve(
+    dist: &NormalizedAtoms,
+    num_bidders: usize,
+    outside_option: f64,
+    r: f64,
+) -> (f64, f64) {
+    let scores = &dist.scores;
+    let cdf = &dist.cdf;
+    let n = num_bidders as f64;
+    // A = P(S < r): draws strictly below the reserve never sell.
+    let mut a = 0.0;
+    for (k, &s) in scores.iter().enumerate() {
+        if s < r {
+            a = cdf[k];
+        } else {
+            break;
+        }
+    }
+    if num_bidders == 1 {
+        let sale = 1.0 - a;
+        return (r * sale + outside_option * a, sale);
+    }
+    // Distribution of the second-highest draw S_(2) over atoms:
+    // P(S_(2) <= s_k) = F_k^n + n (1 - F_k) F_k^(n-1).
+    let mut bench = 0.0;
+    let mut prev_h = 0.0;
+    for k in 0..scores.len() {
+        let f = cdf[k];
+        let h = f.powf(n) + n * (1.0 - f) * f.powf(n - 1.0);
+        if scores[k] >= r {
+            bench += scores[k] * (h - prev_h);
+        }
+        prev_h = h;
+    }
+    // Exactly one draw at or above r: the benchmark is the reserve.
+    bench += r * n * (1.0 - a) * a.powf(n - 1.0);
+    let no_sale = a.powf(n);
+    (bench + outside_option * no_sale, 1.0 - no_sale)
+}
+
+/// Choose the reserve score that maximizes the principal's
+/// expected surplus in a second-score auction with `num_bidders`
+/// i.i.d. scores drawn from `score_atoms` (score, probability)
+/// pairs, when a failed auction yields `outside_option`.
+///
+/// Under the Che clearing rule the principal's surplus on a sale
+/// is the benchmark `max(reserve, S_(2))`, so this is Myerson's
+/// reserve problem on the score distribution: trade a higher
+/// benchmark on cleared auctions against a higher no-sale
+/// probability. The expected surplus is computed exactly from
+/// the atom CDF (order statistics of the top two draws), and the
+/// optimum over the candidate set (every atom, plus the outside
+/// option itself) is exact for the given distribution — no
+/// regularity assumption is needed. Ties break to the smallest
+/// reserve.
+pub fn optimal_reserve_score(
+    score_atoms: &[(f64, f64)],
+    num_bidders: usize,
+    outside_option: f64,
+) -> Result<ReserveScoreResult, VickreyError> {
+    if num_bidders == 0 {
+        return Err(VickreyError::InvalidBidderCount(0));
+    }
+    if !outside_option.is_finite() {
+        return Err(VickreyError::InvalidReserveScore(outside_option));
+    }
+    let dist = normalize_score_atoms(score_atoms)?;
+    let scores = &dist.scores;
+    let probs = &dist.probs;
+    let cdf = &dist.cdf;
+    let mut candidates: Vec<f64> = scores.clone();
+    candidates.push(outside_option);
+    candidates.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let mut best: Option<(f64, f64, f64)> = None;
+    for r in candidates {
+        let (surplus, sale) = surplus_at_reserve(&dist, num_bidders, outside_option, r);
+        match best {
+            Some((_, bs, _)) if surplus <= bs + 1e-12 => {}
+            _ => best = Some((r, surplus, sale)),
+        }
+    }
+    let (reserve, surplus, sale) = best.expect("non-empty candidate set");
+    // Discrete virtual value at the first atom at or above the
+    // chosen reserve (the top atom's virtual value is its score).
+    let k = scores
+        .iter()
+        .position(|&s| s >= reserve)
+        .unwrap_or(scores.len() - 1);
+    let virtual_value = if k + 1 < scores.len() {
+        scores[k] - (1.0 - cdf[k]) * (scores[k + 1] - scores[k]) / probs[k]
+    } else {
+        scores[k]
+    };
+    Ok(ReserveScoreResult {
+        reserve_score: reserve,
+        expected_principal_surplus: surplus,
+        sale_probability: sale,
+        virtual_value_at_reserve: virtual_value,
+        num_bidders,
+    })
 }
 
 /// Combinatorial XOR bundle bid submitted by a specialist agent in [`procure_vcg`].

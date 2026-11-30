@@ -171,3 +171,27 @@ def test_optimize_escrow_schedule_bounds() -> None:
         audit_probability=1.0, fp_rate=0.05, fn_rate=0.1,
     )
     assert opt.total_governance_cost <= at_full.expected_honest_payment + 2.0 + 1e-9
+
+
+def test_optimal_reserve_score_uniform_and_single_bidder() -> None:
+    atoms = [((k + 0.5) / 200.0, 1.0 / 200.0) for k in range(200)]
+    res = vickrey.optimal_reserve_score(atoms, 3, outside_option=0.0)
+    assert abs(res.reserve_score - 0.5) <= 0.01
+    assert 0.0 < res.sale_probability < 1.0
+    assert res.expected_principal_surplus > 0.0
+    assert res.num_bidders == 3
+
+    single = vickrey.optimal_reserve_score([(0.2, 0.5), (0.9, 0.5)], 1)
+    assert abs(single.reserve_score - 0.9) <= 1e-12
+    assert abs(single.expected_principal_surplus - 0.45) <= 1e-12
+
+
+def test_empirical_score_atoms_and_validation() -> None:
+    atoms = vickrey.empirical_score_atoms([1.0, 2.0, 2.0, 3.0])
+    assert atoms == [(1.0, 0.25), (2.0, 0.5), (3.0, 0.25)]
+    with pytest.raises(ValueError):
+        vickrey.optimal_reserve_score([], 2)
+    with pytest.raises(ValueError):
+        vickrey.optimal_reserve_score([(0.5, 1.0)], 0)
+    with pytest.raises(ValueError):
+        vickrey.empirical_score_atoms([])

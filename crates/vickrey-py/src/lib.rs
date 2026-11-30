@@ -412,6 +412,66 @@ impl MoralHazardEscrow {
     }
 }
 
+#[pyclass(module = "vickrey._vickrey", frozen)]
+#[derive(Clone)]
+pub struct ReserveScoreResult {
+    inner: core::ReserveScoreResult,
+}
+
+#[pymethods]
+impl ReserveScoreResult {
+    #[getter]
+    fn reserve_score(&self) -> f64 {
+        self.inner.reserve_score
+    }
+
+    #[getter]
+    fn expected_principal_surplus(&self) -> f64 {
+        self.inner.expected_principal_surplus
+    }
+
+    #[getter]
+    fn sale_probability(&self) -> f64 {
+        self.inner.sale_probability
+    }
+
+    #[getter]
+    fn virtual_value_at_reserve(&self) -> f64 {
+        self.inner.virtual_value_at_reserve
+    }
+
+    #[getter]
+    fn num_bidders(&self) -> usize {
+        self.inner.num_bidders
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "ReserveScoreResult(reserve_score={:.4}, expected_principal_surplus={:.4}, sale_probability={:.4})",
+            self.inner.reserve_score,
+            self.inner.expected_principal_surplus,
+            self.inner.sale_probability
+        )
+    }
+}
+
+#[pyfunction]
+#[pyo3(signature = (score_atoms, num_bidders, outside_option=0.0))]
+fn optimal_reserve_score(
+    score_atoms: Vec<(f64, f64)>,
+    num_bidders: usize,
+    outside_option: f64,
+) -> PyResult<ReserveScoreResult> {
+    let inner = core::optimal_reserve_score(&score_atoms, num_bidders, outside_option)
+        .map_err(to_py_err)?;
+    Ok(ReserveScoreResult { inner })
+}
+
+#[pyfunction]
+fn empirical_score_atoms(samples: Vec<f64>) -> PyResult<Vec<(f64, f64)>> {
+    core::empirical_score_atoms(&samples).map_err(to_py_err)
+}
+
 #[pyfunction]
 #[pyo3(signature = (tasks, bids, reserve_cost_per_task=100.0))]
 fn procure_vcg(
@@ -480,7 +540,10 @@ fn _vickrey(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PackageBid>()?;
     m.add_class::<VcgProcurementResult>()?;
     m.add_class::<MoralHazardEscrow>()?;
+    m.add_class::<ReserveScoreResult>()?;
     m.add_function(wrap_pyfunction!(procure_vcg, m)?)?;
+    m.add_function(wrap_pyfunction!(optimal_reserve_score, m)?)?;
+    m.add_function(wrap_pyfunction!(empirical_score_atoms, m)?)?;
     m.add_function(wrap_pyfunction!(design_escrow, m)?)?;
     m.add_function(wrap_pyfunction!(optimize_escrow_schedule, m)?)?;
     Ok(())

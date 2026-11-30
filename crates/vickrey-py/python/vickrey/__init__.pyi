@@ -5,11 +5,14 @@ __all__ = [
     "AttributeBid",
     "MoralHazardEscrow",
     "PackageBid",
+    "ReserveScoreResult",
     "ScoreAuction",
     "ScoreAuctionResult",
     "ScoredCandidate",
     "VcgProcurementResult",
     "design_escrow",
+    "empirical_score_atoms",
+    "optimal_reserve_score",
     "optimize_escrow_schedule",
     "procure_vcg",
 ]
@@ -148,6 +151,30 @@ class MoralHazardEscrow:
     @property
     def total_governance_cost(self) -> float: ...
     def __repr__(self) -> str: ...
+
+@final
+class ReserveScoreResult:
+    @property
+    def reserve_score(self) -> float: ...
+    @property
+    def expected_principal_surplus(self) -> float: ...
+    @property
+    def sale_probability(self) -> float: ...
+    @property
+    def virtual_value_at_reserve(self) -> float: ...
+    @property
+    def num_bidders(self) -> int: ...
+    def __repr__(self) -> str: ...
+
+def optimal_reserve_score(
+    score_atoms: Sequence[tuple[float, float]],
+    num_bidders: int,
+    outside_option: float = 0.0,
+) -> ReserveScoreResult: ...
+
+def empirical_score_atoms(
+    samples: Sequence[float],
+) -> list[tuple[float, float]]: ...
 
 def procure_vcg(
     tasks: Sequence[str],

@@ -4,6 +4,33 @@ All notable changes to `vickrey` are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- Phase 2 upgrade (brief §5): optimal Myerson-style reserve
+  score under known score distributions.
+  `optimal_reserve_score(atoms, num_bidders, outside_option)`
+  computes the principal's expected surplus exactly from the
+  atom CDF (top-two order statistics of the Che benchmark
+  `max(reserve, S_(2))`, plus the outside option weighted by
+  the no-sale probability) and returns the exact argmax over
+  the candidate reserves with the sale probability and the
+  discrete virtual value at the optimum;
+  `empirical_score_atoms` builds atoms from samples. Oracles
+  in `crates/vickrey/tests/phase2_reserve.rs`: brute-force
+  enumeration of every draw tuple on six small distributions
+  (the solver's optimum is never beaten by any candidate),
+  the classical Myerson reserve recovered for uniform scores
+  (0.5 at outside 0, 0.7 at outside 0.4, 2,000 atoms), and
+  the single-bidder closed form. Benchmark refreshed with a
+  reserve leg: under the i.i.d. pooled-score model the
+  optimum is 83.00 vs the legacy 10.00 (exact surplus 93.91),
+  while the episode simulation — recorded alongside, not
+  hidden — shows the reserve non-binding in episodes because
+  vendor profiles are stratified rather than i.i.d. (94.19 at
+  either reserve). Test counts: **16 Rust** (3 unit + 13
+  integration, plus 1 doc test), **12 Python**.
+
 ### Fixed
 - **VCG XOR violation in `procure_vcg` (correctness bug, found by the
   Phase 1 brute-force oracle).** The cover DP kept one shared parent

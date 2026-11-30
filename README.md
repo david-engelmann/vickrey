@@ -38,6 +38,8 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_procurement_auction.
 
 ```text
 vickrey Multi-Attribute Procurement & Anti-Shirking Benchmark (N = 4000 episodes)
+Runtime: 403.90 ms
+Wall time: 1842.45 ms (incl. baselines & data generation)
 ------------------------------------------------------------------------------------
 Mechanism                      Mean Spend     Shirk Rate   Mean Principal Surplus
 ------------------------------------------------------------------------------------
@@ -45,11 +47,37 @@ vickrey (Che + Escrow)              16.84           0.0%                    94.1
 Unverified First-Score              11.45         100.0%                    46.35
 Lowest-Ask Routing                   1.38         100.0%                    41.98
 ------------------------------------------------------------------------------------
+Myerson reserve (i.i.d. pooled-score model): legacy 10.00 -> optimal 83.00 (exact expected surplus 93.91, sale probability 1.000, virtual value at reserve 45.58); episode simulation (stratified vendor profiles): legacy 94.19 vs optimal 94.19 mean surplus — the reserve is non-binding across the whole range in episodes
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **117.10 ms** (IQR 85.19–130.34 ms) over 5 runs · wall time 339.60 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **403.90 ms** (IQR 340.61–477.62 ms) over 5 runs · wall time 1299.01 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
+
+## Myerson-Optimal Reserve Scores (0.4.0)
+
+`optimal_reserve_score(score_atoms, num_bidders, outside_option)`
+chooses the reserve score that maximizes the principal's expected
+surplus when bid scores are i.i.d. draws from a known
+distribution, given as (score, probability) atoms
+(`empirical_score_atoms` builds them from samples). Under the Che
+rule the principal's surplus on a sale is the benchmark
+`max(reserve, S_(2))`, so this is Myerson's reserve problem on the
+score distribution; the expected surplus is computed exactly
+from the atom CDF via the top-two order statistics, and the
+optimum over the candidate set (every atom, plus the outside
+option) is exact for the given distribution, with the discrete
+virtual value at the chosen reserve reported alongside.
+
+On the benchmark's pooled honest scores (i.i.d. model, 6
+bidders) the optimum is 83.00 against the legacy fixed 10.00,
+with exact expected surplus 93.91. The episode simulation tells
+the complementary story: vendor profiles are stratified, not
+i.i.d., the second-highest score inside an episode is almost
+always a frontier vendor's, and the reserve is non-binding
+across the whole range (94.19 mean surplus at either reserve).
+The solver answers the question it is asked — the distribution
+you hand it is the model you get.
 
 ---
 
