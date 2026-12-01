@@ -6,9 +6,7 @@
 
 **Multi-attribute Che (1993) second-score procurement auctions, combinatorial XOR VCG task allocation, and Holmström–Laffont anti-shirking escrows.**
 
-[![Crates.io](https://img.shields.io/crates/v/vickrey.svg?style=flat-square&logo=rust)](https://crates.io/crates/vickrey)
-[![PyPI](https://img.shields.io/pypi/v/vickrey.svg?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/vickrey/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/vickrey/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/vickrey-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/vickrey/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
@@ -37,6 +35,27 @@ Optimal escrow q*=0.000, total governance cost=12.00
 ```
 
 The example is [`crates/vickrey/examples/quickstart.rs`](./crates/vickrey/examples/quickstart.rs). It clears a three-bid score auction, runs VCG procurement over two tasks with one bundle bid and two single-task bids, and solves for the cheapest audit escrow.
+
+### From Python
+
+The crate is not on PyPI yet, so the Python module is built from the clone into a virtual environment.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install maturin
+maturin develop --release --manifest-path crates/vickrey-py/Cargo.toml
+python examples/quickstart.py
+```
+
+Output:
+
+```text
+Winner: frontier_fast | Clearing payment: 20.50
+Escrow: q*=0.000, base=1.88, slash=15.00
+```
+
+[`examples/quickstart.py`](./examples/quickstart.py) clears the same three-bid auction and solves the same escrow schedule through the bindings.
 
 ## Scope
 
@@ -85,7 +104,13 @@ Named after **William Vickrey** (1961), `vickrey` combines **Yeon-Koo Che's (199
 
 ## Live Terminal Session
 
-![vickrey live terminal session](./assets/demo.svg)
+![vickrey benchmark terminal capture](./assets/demo.svg)
+
+This image is the benchmark's real output. [`docs/demo/capture.py`](./docs/demo/capture.py) runs the command and draws what it prints, so the image can be refreshed after a change. With the virtual environment from the Python run above active, run
+
+```sh
+python docs/demo/capture.py --out assets/demo.svg --title "vickrey procurement benchmark" --shown-command "python benchmarks/bench_procurement_auction.py" -- python benchmarks/bench_procurement_auction.py
+```
 
 ---
 
