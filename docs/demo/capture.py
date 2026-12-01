@@ -7,6 +7,7 @@ Usage, from the repository root:
 The script runs COMMAND, takes its standard output exactly as printed, and
 writes an SVG that shows the command line and that output. Nothing is typed
 in by hand, so re-running the script after a code change refreshes the image.
+Output lines longer than --wrap characters (100 by default) are wrapped.
 It uses only the Python standard library.
 """
 
@@ -16,6 +17,7 @@ import argparse
 import shlex
 import subprocess
 import sys
+import textwrap
 from xml.sax.saxutils import escape
 
 CHAR_W = 7.83
@@ -56,13 +58,20 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--title", required=True)
     parser.add_argument("--shown-command", help="command text to show, defaults to COMMAND")
+    parser.add_argument("--wrap", type=int, default=100, help="wrap output lines longer than this")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     cmd = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not cmd:
         parser.error("COMMAND is required after --")
     done = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    lines = [line.rstrip() for line in done.stdout.rstrip("\n").splitlines()]
+    lines: list[str] = []
+    for line in done.stdout.rstrip("\n").splitlines():
+        line = line.rstrip()
+        if len(line) <= args.wrap:
+            lines.append(line)
+        else:
+            lines.extend(textwrap.wrap(line, args.wrap, subsequent_indent="  "))
     shown = args.shown_command or shlex.join(cmd)
     with open(args.out, "w", encoding="utf-8") as fh:
         fh.write(render(args.title, shown, lines))
