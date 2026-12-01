@@ -45,6 +45,11 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install maturin
 maturin develop --release --manifest-path crates/vickrey-py/Cargo.toml
+```
+
+Then, with that environment active:
+
+```sh
 python examples/quickstart.py
 ```
 
