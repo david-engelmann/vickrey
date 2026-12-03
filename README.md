@@ -121,19 +121,17 @@ python docs/demo/capture.py --out assets/demo.svg --title "vickrey procurement b
 
 ## Installation
 
-### Python (`PyPI` — prebuilt `abi3` wheels)
+The `vickrey` crate and Python package are not published to crates.io or PyPI yet, so install from the GitHub repository.
+
+### Rust (from git, no Python dependencies)
 
 ```bash
-pip install vickrey
-# or with uv:
-uv add vickrey
+cargo add vickrey --git https://github.com/david-engelmann/vickrey
 ```
 
-### Rust (`crates.io` — zero Python dependencies)
+### Python (build from a clone)
 
-```bash
-cargo add vickrey
-```
+The bindings build with [maturin](https://www.maturin.rs/) inside a virtual environment, as shown in [From Python](#from-python) above. They are built as `abi3` for Python 3.9 and newer.
 
 ---
 
