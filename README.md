@@ -1,10 +1,10 @@
 <div align="center">
 
-![vickrey — Second-Score Auctions & Moral-Hazard Escrows](./assets/banner.jpg)
+![vickrey, second-score auctions and moral-hazard escrows](./assets/banner.jpg)
 
 # vickrey
 
-**Multi-attribute Che (1993) second-score procurement auctions, combinatorial XOR VCG task allocation, and Holmström–Laffont anti-shirking escrows.**
+**Multi-attribute Che (1993) second-score procurement auctions, combinatorial XOR VCG task allocation, and Holmström-Laffont anti-shirking escrows.**
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/vickrey-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/vickrey/src/lib.rs)
@@ -99,9 +99,9 @@ Escrow: q*=0.000, base=1.88, slash=15.00
 
 ## Why `vickrey` Exists
 
-Delegating subtasks across external A2A contractors or competing model providers quoting `(quality, latency, price)` fails in two ways simultaneously: lowest-price routing picks degraded models, while unverified quality claims invite **silent model downgrade ("shirking")** — charging frontier prices while secretly serving a cheap quantized model.
+Delegating subtasks across external A2A contractors or competing model providers quoting `(quality, latency, price)` fails in two ways simultaneously: lowest-price routing picks degraded models, while unverified quality claims invite **silent model downgrade ("shirking")**, charging frontier prices while secretly serving a cheap quantized model.
 
-Named after **William Vickrey** (1961), `vickrey` combines **Yeon-Koo Che's (1993) dominant-strategy truthful Second-Score Auction**, **combinatorial XOR multi-task VCG (`procure_vcg`)**, and **Holmström–Laffont noisy-verifier escrows (`design_escrow`, `optimize_escrow_schedule`)** that make honest execution strictly incentive-compatible.
+Named after **William Vickrey** (1961), `vickrey` combines **Yeon-Koo Che's (1993) dominant-strategy truthful Second-Score Auction**, **combinatorial XOR multi-task VCG (`procure_vcg`)**, and **Holmström-Laffont noisy-verifier escrows (`design_escrow`, `optimize_escrow_schedule`)** that make honest execution strictly incentive-compatible.
 
 ![vickrey procurement money shot](./assets/money-shot.svg)
 
@@ -183,8 +183,25 @@ the complementary story: vendor profiles are stratified, not
 i.i.d., the second-highest score inside an episode is almost
 always a frontier vendor's, and the reserve is non-binding
 across the whole range (94.19 mean surplus at either reserve).
-The solver answers the question it is asked — the distribution
+The solver answers the question it is asked, so the distribution
 you hand it is the model you get.
+
+[`examples/reserve_score.py`](./examples/reserve_score.py) solves for the reserve on a three-atom score distribution with 1, 2 and 6 bidders, builds atoms from samples, and clears a one-bidder auction at reserve 0 and at the chosen reserve. With the virtual environment from [From Python](#from-python) active, run
+
+```sh
+python examples/reserve_score.py
+```
+
+Output:
+
+```text
+1 bidder: reserve 50.00, expected surplus 37.50, sale probability 0.750
+2 bidders: reserve 50.00, expected surplus 49.58, sale probability 0.938
+6 bidders: reserve 80.00, expected surplus 70.59, sale probability 0.882
+atoms from samples [20.0, 50.0, 50.0, 80.0]: [(20.0, 0.25), (50.0, 0.5), (80.0, 0.25)]
+one bidder at reserve 0.00: winner only_vendor, payment 94.00, principal surplus 0.00
+one bidder at reserve 50.00: winner only_vendor, payment 44.00, principal surplus 50.00
+```
 
 ---
 
@@ -210,4 +227,4 @@ Each library implements one mechanism for one decision an autonomous agent syste
 ---
 ## License
 
-MIT License — Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT License. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
