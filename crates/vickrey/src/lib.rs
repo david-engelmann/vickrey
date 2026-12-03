@@ -34,52 +34,76 @@ const TIE_EPS: f64 = 1e-12;
 /// Typed errors returned by `vickrey` auctions and escrow solvers.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum VickreyError {
+    /// `quality_weight` is NaN, infinite or not positive. Holds the value.
     #[error("invalid quality_weight: {0} (must be finite and > 0)")]
     InvalidQualityWeight(f64),
+    /// `latency_weight` is NaN, infinite or negative. Holds the value.
     #[error("invalid latency_weight: {0} (must be finite and >= 0)")]
     InvalidLatencyWeight(f64),
+    /// The exponent `name` has a `value` outside `(0, 4]` or not finite.
     #[error("invalid exponent '{name}': {value} (must be finite and in (0, 4])")]
     InvalidExponent { name: &'static str, value: f64 },
+    /// `reserve_score` is NaN or infinite. Holds the value.
     #[error("invalid reserve_score: {0} (must be finite)")]
     InvalidReserveScore(f64),
+    /// A score sample or atom list cannot form a distribution. Holds the reason.
     #[error("invalid score distribution: {0}")]
     InvalidScoreDistribution(&'static str),
+    /// `num_bidders` was 0. Holds the value given.
     #[error("num_bidders must be >= 1 (got {0})")]
     InvalidBidderCount(usize),
+    /// `min_quality` is outside `[0, 1]` or not finite. Holds the value.
     #[error("invalid min_quality: {0} (must be finite and in [0, 1])")]
     InvalidMinQuality(f64),
+    /// `max_latency` is NaN, infinite or not positive. Holds the value.
     #[error("invalid max_latency: {0} (must be finite and > 0)")]
     InvalidMaxLatency(f64),
+    /// A bidder id is empty or only whitespace.
     #[error("bidder_id must be non-empty")]
     EmptyBidderId,
+    /// Two bids in one auction share this bidder id.
     #[error("duplicate bidder_id in score auction: '{0}'")]
     DuplicateBidderId(String),
+    /// Bid `id` has a quality `value` outside `[0, 1]` or not finite.
     #[error("invalid bid quality for '{id}': {value} (must be finite and in [0, 1])")]
     InvalidBidQuality { id: String, value: f64 },
+    /// Bid `id` has a latency `value` that is negative or not finite.
     #[error("invalid bid latency for '{id}': {value} (must be finite and >= 0)")]
     InvalidBidLatency { id: String, value: f64 },
+    /// Bid or package `id` has an ask `value` that is negative or not finite.
     #[error("invalid ask price/cost for '{id}': {value} (must be finite and >= 0)")]
     InvalidAskPrice { id: String, value: f64 },
+    /// The task list is empty, has more than 16 tasks, or has duplicate or empty names. Holds the task count.
     #[error("VCG procurement requires 1..={MAX_VCG_TASKS} unique non-empty tasks (got {0})")]
     InvalidTaskSet(usize),
+    /// A package id is empty or only whitespace.
     #[error("package_id must be non-empty")]
     EmptyPackageId,
+    /// Two packages share this package id.
     #[error("duplicate package_id: '{0}'")]
     DuplicatePackageId(String),
+    /// Package `package_id` has an empty task list or names a task outside the procurement.
     #[error("package '{package_id}' references unknown or empty task list")]
     InvalidPackageTasks { package_id: String },
+    /// `reserve_cost_per_task` is NaN, infinite or not positive. Holds the value.
     #[error("invalid reserve_cost_per_task: {0} (must be finite and > 0)")]
     InvalidReserveTaskCost(f64),
+    /// The escrow costs need `0 <= shirk < honest`, both finite.
     #[error("invalid escrow cost parameters: honest_cost={honest}, shirk_cost={shirk} (require finite 0 <= shirk < honest)")]
     InvalidEscrowCosts { honest: f64, shirk: f64 },
+    /// `max_slash_bond` is NaN, infinite or negative. Holds the value.
     #[error("invalid max_slash_bond: {0} (must be finite and >= 0)")]
     InvalidSlashBond(f64),
+    /// `audit_probability` is outside `(0, 1]` or not finite. Holds the value.
     #[error("invalid audit_probability: {0} (must be finite and in (0, 1])")]
     InvalidAuditProbability(f64),
+    /// The verifier's error rates `fp` and `fn_rate` must each be in `[0, 1)` with `1 - fp - fn_rate > 0`, so a pass is evidence of honest work.
     #[error("invalid verifier error rates: fp_rate={fp}, fn_rate={fn_rate} (require [0, 1) and 1 - fp - fn > 0)")]
     UninformativeVerifier { fp: f64, fn_rate: f64 },
+    /// `audit_cost` is NaN, infinite or not positive. Holds the value.
     #[error("invalid audit_cost: {0} (must be finite and > 0)")]
     InvalidAuditCost(f64),
+    /// A binary snapshot passed to `from_bytes` could not be decoded. Holds the reason.
     #[error("corrupted binary state snapshot: {0}")]
     CorruptedSnapshot(&'static str),
 }
@@ -87,13 +111,18 @@ pub enum VickreyError {
 /// Multi-dimensional `(quality, latency, ask_price)` bid submitted to [`ScoreAuction`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AttributeBid {
+    /// Unique, non-empty bidder id.
     pub bidder_id: String,
+    /// Promised quality, in `[0, 1]`.
     pub quality: f64,
+    /// Promised latency, finite and `>= 0`.
     pub latency: f64,
+    /// Price the bidder asks to be paid, finite and `>= 0`.
     pub ask_price: f64,
 }
 
 impl AttributeBid {
+    /// Construct and validate an [`AttributeBid`].
     pub fn new(
         bidder_id: impl Into<String>,
         quality: f64,
@@ -134,23 +163,36 @@ impl AttributeBid {
 /// Per-bidder score evaluation entry in [`ScoreAuctionResult`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScoredCandidate {
+    /// The bidder this entry scores.
     pub bidder_id: String,
+    /// Buyer valuation `V(quality, latency)` of the bid before its price.
     pub gross_valuation: f64,
+    /// `gross_valuation` minus the bid's ask price.
     pub score: f64,
+    /// Whether the bid meets `min_quality`, `max_latency` if set, and the reserve score.
     pub eligible: bool,
 }
 
 /// Outcome of Yeon-Koo Che (1993) second-score procurement clearing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScoreAuctionResult {
+    /// Winning bidder, or `None` when no bid is eligible.
     pub winner_id: Option<String>,
+    /// Quality the winner promised, 0 when there is no winner.
     pub delivered_quality: f64,
+    /// Latency the winner promised, 0 when there is no winner.
     pub delivered_latency: f64,
+    /// The winner's own ask, 0 when there is no winner.
     pub winning_ask: f64,
+    /// Amount paid to the winner, its valuation minus `benchmark_score`, and never below its ask.
     pub clearing_payment: f64,
+    /// `clearing_payment` minus `winning_ask`, the winner's profit over its ask.
     pub information_rent: f64,
+    /// The winner's valuation minus `clearing_payment`. With no winner it is the reserve score.
     pub principal_net_surplus: f64,
+    /// The score the winner had to beat, the best other eligible score or the reserve score, whichever is higher.
     pub benchmark_score: f64,
+    /// Every bid's scored entry, eligible bids first, then by score from highest.
     pub ranked_candidates: Vec<ScoredCandidate>,
 }
 
@@ -170,6 +212,7 @@ pub struct ScoreAuction {
 }
 
 impl ScoreAuction {
+    /// Construct a [`ScoreAuction`]. Weights must be finite, `quality_weight > 0` and `latency_weight >= 0`. Exponents must be in `(0, 4]`, `reserve_score` finite, `min_quality` in `[0, 1]` and `max_latency`, if given, positive.
     pub fn new(
         quality_weight: f64,
         quality_exponent: f64,
@@ -326,6 +369,7 @@ impl ScoreAuction {
         })
     }
 
+    /// Serialize the auction's settings to a deterministic binary snapshot.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut buf = Vec::new();
@@ -346,6 +390,7 @@ impl ScoreAuction {
         buf
     }
 
+    /// Rebuild an auction from [`Self::to_bytes`] output, revalidating every setting.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, VickreyError> {
         let mut cur = 0usize;
         if bytes.len() < 4 || &bytes[0..4] != SNAP_VICKREY {
@@ -393,6 +438,7 @@ pub struct ReserveScoreResult {
     /// under a regular distribution the optimum is where the
     /// virtual value crosses the outside option.
     pub virtual_value_at_reserve: f64,
+    /// Number of bidders the result was computed for.
     pub num_bidders: usize,
 }
 
@@ -584,13 +630,18 @@ pub fn optimal_reserve_score(
 /// Combinatorial XOR bundle bid submitted by a specialist agent in [`procure_vcg`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PackageBid {
+    /// Bidder offering this package. A bidder wins at most one package.
     pub bidder_id: String,
+    /// Unique, non-empty package id.
     pub package_id: String,
+    /// Tasks this package covers, all from the procurement's task list.
     pub tasks: Vec<String>,
+    /// Cost the bidder asks for the whole package, finite and `>= 0`.
     pub ask_cost: f64,
 }
 
 impl PackageBid {
+    /// Construct and validate a [`PackageBid`].
     pub fn new(
         bidder_id: impl Into<String>,
         package_id: impl Into<String>,
@@ -626,13 +677,21 @@ impl PackageBid {
 /// Exact combinatorial VCG procurement allocation and Clarke pivot payment schedule.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VcgProcurementResult {
+    /// Ids of the packages in the cheapest cover.
     pub winning_package_ids: Vec<String>,
+    /// Each winning bidder mapped to its winning package id.
     pub winning_bidders: BTreeMap<String, String>,
+    /// Each winning bidder mapped to its Clarke pivot payment, never below its ask.
     pub vcg_payments: BTreeMap<String, f64>,
+    /// Tasks no winning package covers, each bought at `reserve_cost_per_task`.
     pub fallback_tasks: Vec<String>,
+    /// Sum of the winning packages' asks.
     pub total_winning_asks: f64,
+    /// Total paid, the VCG payments plus the fallback cost of uncovered tasks.
     pub total_vcg_spend: f64,
+    /// Cost of the cheapest cover, the winning asks plus the fallback cost of uncovered tasks.
     pub total_social_cost: f64,
+    /// `total_vcg_spend` divided by `total_social_cost`, or 1 when that cost is 0.
     pub overpayment_ratio: f64,
 }
 

@@ -91,6 +91,8 @@ Escrow: q*=0.000, base=1.88, slash=15.00
 
 - [docs/README.md](./docs/README.md) is the docs index.
 - [docs/api.md](./docs/api.md) covers each public function, its inputs and its result fields.
+- [docs/how-it-works.md](./docs/how-it-works.md) works the quickstart auction by hand, with numbers you can rerun.
+- [examples/README.md](./examples/README.md) lists every runnable example.
 - [CHANGELOG.md](./CHANGELOG.md) lists changes by release.
 - [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local checks.
 - [SECURITY.md](./SECURITY.md) covers reporting a vulnerability.
@@ -158,7 +160,7 @@ Myerson reserve (i.i.d. pooled-score model): legacy 10.00 -> optimal 83.00 (exac
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **403.90 ms** (IQR 340.61–477.62 ms) over 5 runs · wall time 1299.01 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **403.90 ms** (IQR 340.61 to 477.62 ms) over 5 runs · wall time 1299.01 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 ## Myerson-Optimal Reserve Scores (0.4.0)
