@@ -119,6 +119,24 @@ python docs/demo/capture.py --out assets/demo.svg --title "vickrey procurement b
 
 ---
 
+## Installation
+
+### Python (`PyPI` — prebuilt `abi3` wheels)
+
+```bash
+pip install vickrey
+# or with uv:
+uv add vickrey
+```
+
+### Rust (`crates.io` — zero Python dependencies)
+
+```bash
+cargo add vickrey
+```
+
+---
+
 ## Benchmark: 4,000 Subagent Procurement Episodes
 
 Reproduce locally with `./.venv/bin/python benchmarks/bench_procurement_auction.py`:
