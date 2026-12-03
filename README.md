@@ -160,7 +160,7 @@ Myerson reserve (i.i.d. pooled-score model): legacy 10.00 -> optimal 83.00 (exac
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **403.90 ms** (IQR 340.61–477.62 ms) over 5 runs · wall time 1299.01 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **403.90 ms** (IQR 340.61 to 477.62 ms) over 5 runs · wall time 1299.01 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 ## Myerson-Optimal Reserve Scores (0.4.0)
