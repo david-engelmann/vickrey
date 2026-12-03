@@ -11,6 +11,8 @@ This folder documents the `vickrey` crate and its Python bindings. Every page na
 | [../crates/vickrey/examples/quickstart.rs](../crates/vickrey/examples/quickstart.rs) | The Rust example shown in the README |
 | [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
 | [../examples/reserve_score.py](../examples/reserve_score.py) | `optimal_reserve_score` for 1, 2 and 6 bidders, `empirical_score_atoms`, and a one-bidder auction with and without the reserve |
+| [../examples/package_procurement.py](../examples/package_procurement.py) | `procure_vcg` on bundle bids, with the VCG payments worked out in [../examples/README.md](../examples/README.md#package-procurement) |
+| [../examples/escrow_with_noisy_audits.py](../examples/escrow_with_noisy_audits.py) | `design_escrow` terms as the audit's error rates grow |
 | [../crates/vickrey/tests/phase2_reserve.rs](../crates/vickrey/tests/phase2_reserve.rs) | Tests for the reserve-score solver |
 | [../benchmarks/bench_procurement_auction.py](../benchmarks/bench_procurement_auction.py) | The benchmark script, with recorded results in [../benchmarks/results/latest.json](../benchmarks/results/latest.json) |
 | [demo/capture.py](./demo/capture.py) | Renders a real command's output to an SVG, used for [../assets/demo.svg](../assets/demo.svg) |
