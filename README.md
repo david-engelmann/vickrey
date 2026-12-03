@@ -6,13 +6,94 @@
 
 **Multi-attribute Che (1993) second-score procurement auctions, combinatorial XOR VCG task allocation, and Holmström–Laffont anti-shirking escrows.**
 
-[![Crates.io](https://img.shields.io/crates/v/vickrey.svg?style=flat-square&logo=rust)](https://crates.io/crates/vickrey)
-[![PyPI](https://img.shields.io/pypi/v/vickrey.svg?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/vickrey/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/vickrey/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/vickrey-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/vickrey/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
 </div>
+
+---
+
+`vickrey` picks the contractor whose quality, latency and price give the buyer the highest score, pays it the price at which its score would fall to the higher of the runner-up's score and the reserve score, and sizes an audit escrow so that delivering the promised quality pays the contractor more than delivering less.
+
+## Run It
+
+From a fresh clone, with a stable Rust toolchain:
+
+```sh
+git clone https://github.com/david-engelmann/vickrey
+cd vickrey
+cargo run -q -p vickrey --example quickstart
+```
+
+Output:
+
+```text
+Winner: Some("frontier_fast") | Payment: 20.50 (ask 14.00)
+VCG payments: {"bundle_specialist": 14.5}
+Optimal escrow q*=0.000, total governance cost=12.00
+```
+
+The example is [`crates/vickrey/examples/quickstart.rs`](./crates/vickrey/examples/quickstart.rs). It clears a three-bid score auction, runs VCG procurement over two tasks with one bundle bid and two single-task bids, and solves for the cheapest audit escrow.
+
+### From Python
+
+The crate is not on PyPI yet, so the Python module is built from the clone into a virtual environment.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install maturin
+maturin develop --release --manifest-path crates/vickrey-py/Cargo.toml
+```
+
+Then, with that environment active:
+
+```sh
+python examples/quickstart.py
+```
+
+Output:
+
+```text
+Winner: frontier_fast | Clearing payment: 20.50
+Escrow: q*=0.000, base=1.88, slash=15.00
+```
+
+[`examples/quickstart.py`](./examples/quickstart.py) clears the same three-bid auction and solves the same escrow schedule through the bindings.
+
+## Scope
+
+| In scope | Entry point |
+| :--- | :--- |
+| Single-contract procurement on quality, latency and price under the Che second-score rule, with a quality floor, an optional latency cap and a reserve score | `ScoreAuction::new`, `ScoreAuction::clear` |
+| Reserve score that maximizes expected buyer surplus for a known score distribution | `optimal_reserve_score`, `empirical_score_atoms` |
+| Exact VCG procurement over XOR bundle bids for 1 to 16 tasks, with a per-task fallback cost | `procure_vcg` |
+| Escrow terms (base payment, pass bonus, fail slash) for a given audit probability and verifier error rates | `design_escrow` |
+| Audit probability and escrow terms chosen together to minimize payment plus audit spend | `optimize_escrow_schedule` |
+| Python bindings for the same API | `crates/vickrey-py` |
+
+| Out of scope | Notes |
+| :--- | :--- |
+| Calling models, running audits or measuring quality | Quality, latency, asks and verifier error rates are inputs you supply |
+| First-price, English or other auction formats | Only the second-score rule and VCG are implemented |
+| VCG procurement over more than 16 tasks | `procure_vcg` returns an error |
+| Networking, bidder discovery and payment settlement | The crate is a pure library with `serde` and `thiserror` as its only dependencies |
+
+## Related Repos
+
+- [`harsanyi`](https://github.com/david-engelmann/harsanyi) assigns credit to agents in a pipeline and prunes the ones that cost more than they add.
+- [`chow`](https://github.com/david-engelmann/chow) routes work through inspection tiers and spot audits.
+- [`deror`](https://github.com/david-engelmann/deror) allocates shared resources without money.
+- [`pigou`](https://github.com/david-engelmann/pigou) prices congestion and admission for shared resources.
+
+## Docs
+
+- [docs/README.md](./docs/README.md) is the docs index.
+- [docs/api.md](./docs/api.md) covers each public function, its inputs and its result fields.
+- [CHANGELOG.md](./CHANGELOG.md) lists changes by release.
+- [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local checks.
+- [SECURITY.md](./SECURITY.md) covers reporting a vulnerability.
 
 ---
 
@@ -28,24 +109,32 @@ Named after **William Vickrey** (1961), `vickrey` combines **Yeon-Koo Che's (199
 
 ## Live Terminal Session
 
-![vickrey live terminal session](./assets/demo.svg)
+![vickrey benchmark terminal capture](./assets/demo.svg)
+
+This image is the benchmark's real output. [`docs/demo/capture.py`](./docs/demo/capture.py) runs the command and draws what it prints, so the image can be refreshed after a change. With the virtual environment from the Python run above active, run
+
+```sh
+python docs/demo/capture.py --out assets/demo.svg --title "vickrey procurement benchmark" --shown-command "python benchmarks/bench_procurement_auction.py" -- python benchmarks/bench_procurement_auction.py
+```
 
 ---
 
 ## Installation
 
-### Python (`PyPI` — prebuilt `abi3` wheels)
+The `vickrey` crate and Python package are not published to crates.io or PyPI yet; install from GitHub.
+
+### Rust (from git, zero Python dependencies)
 
 ```bash
-pip install vickrey
-# or with uv:
-uv add vickrey
+cargo add vickrey --git https://github.com/david-engelmann/vickrey
 ```
 
-### Rust (`crates.io` — zero Python dependencies)
+### Python (build from a clone)
 
 ```bash
-cargo add vickrey
+python3 -m venv .venv
+./.venv/bin/pip install maturin
+./.venv/bin/maturin develop --release --manifest-path crates/vickrey-py/Cargo.toml
 ```
 
 ---
@@ -101,22 +190,24 @@ you hand it is the model you get.
 
 ## The Agent Economics Suite
 
-| Library | Mechanism | Production Problem Solved |
-| :--- | :--- | :--- |
-| [**`chow`**](https://github.com/david-engelmann/chow) | Costly State Verification & Bellman Cascades | Routes noisy inspection tiers & Stackelberg spot audits (`-75.0%` cost vs. static cutoff). |
-| [**`wald`**](https://github.com/david-engelmann/wald) | Anytime-Valid Betting E-Processes & A/B | Sequential evals, drift detectors & `e-BH` FDR (`-63.6%` samples, valid $\alpha \le 5\%$). |
-| [**`brierbook`**](https://github.com/david-engelmann/brierbook) | Cholesky Correlation LMSR & Truth Serum | Discounts correlated LLM judge clones + small-$N$ RBTS (`82.2%` vs. `63.0%` majority vote). |
-| [**`kantor`**](https://github.com/david-engelmann/kantor) | Picard Min-Cut & Shadow-Price Context Compiler | Exact DAG ancestor closures with KV-cache & spam pricing (`100.3%` util @ `19.0%` cost). |
-| [**`deror`**](https://github.com/david-engelmann/deror) | Karma Clearinghouse, Bundles & Cycle Netting | Non-monetary Gale-Shapley / Walrasian locks & deadlock swaps (`1.0 ep` p99, `0` lockouts). |
-| [**`pigou`**](https://github.com/david-engelmann/pigou) | EIP-1559 Congestion Tolls & Naor Admission | Multi-resource token base-fees & queue tolls (`0` HTTP 429 storms, live `kantor` $\lambda_t$). |
-| [**`weitzman`**](https://github.com/david-engelmann/weitzman) | Pandora's Box Optimal Sequential Search | Exact reservation-price Best-of-$N$ & DAG probing (`>55%` compute saved vs. fixed Best-of-$N$). |
-| [**`harsanyi`**](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
-| **`vickrey`** *(this repo)* | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
-| [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
-| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
+Each library implements one mechanism for one decision an autonomous agent system makes repeatedly.
+
+| Library | Mechanism |
+| :--- | :--- |
+| [`chow`](https://github.com/david-engelmann/chow) | Costly state verification, Bellman cascades, and spot-audit scheduling |
+| [`wald`](https://github.com/david-engelmann/wald) | Anytime-valid betting e-processes, confidence sequences, and drift detectors |
+| [`brierbook`](https://github.com/david-engelmann/brierbook) | Correlation-discounted judge markets, calibration reports, and Bayesian Truth Serum |
+| [`kantor`](https://github.com/david-engelmann/kantor) | Shadow-priced, dependency-closed context compilation and submodular overlap discounting |
+| [`deror`](https://github.com/david-engelmann/deror) | Non-monetary karma clearinghouse, matching, advance locks, and deadlock netting |
+| [`pigou`](https://github.com/david-engelmann/pigou) | Multi-resource congestion tolls, per-tenant budget caps, and queue admission pricing |
+| [`weitzman`](https://github.com/david-engelmann/weitzman) | Pandora's Box reservation prices, conjugate prior updates, and sequential search |
+| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley credit attribution, Owen sampling, and step pruning |
+| **`vickrey`** *(this repo)* | Second-score procurement auctions, optimal reserve scores, VCG, and escrows |
+| [`kamenica`](https://github.com/david-engelmann/kamenica) | Rational-inattention channel frontier compression and persuasion auditing |
+| [`walras`](https://github.com/david-engelmann/walras) | Fisher, CES, and Arrow-Debreu general equilibrium clearing with KKT certificates |
+| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmarks comparing each mechanism against strong baselines |
 
 ---
-
 ## License
 
 MIT License — Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).

@@ -10,7 +10,7 @@ fn to_py_err(err: core::VickreyError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AttributeBid {
     pub(crate) inner: core::AttributeBid,
@@ -53,7 +53,7 @@ impl AttributeBid {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ScoredCandidate {
     inner: core::ScoredCandidate,
@@ -89,7 +89,7 @@ impl ScoredCandidate {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ScoreAuctionResult {
     inner: core::ScoreAuctionResult,
@@ -155,7 +155,7 @@ impl ScoreAuctionResult {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ScoreAuction {
     inner: core::ScoreAuction,
@@ -194,7 +194,7 @@ impl ScoreAuction {
     fn clear(&self, py: Python<'_>, bids: Vec<AttributeBid>) -> PyResult<ScoreAuctionResult> {
         let core_bids: Vec<core::AttributeBid> = bids.into_iter().map(|b| b.inner).collect();
         let inner = py
-            .allow_threads(|| self.inner.clear(&core_bids))
+            .detach(|| self.inner.clear(&core_bids))
             .map_err(to_py_err)?;
         Ok(ScoreAuctionResult { inner })
     }
@@ -209,7 +209,7 @@ impl ScoreAuction {
             .map(|row| row.into_iter().map(|b| b.inner).collect())
             .collect();
         let res = py
-            .allow_threads(|| {
+            .detach(|| {
                 let mut out = Vec::with_capacity(core_batches.len());
                 for b in &core_batches {
                     out.push(self.inner.clear(b)?);
@@ -248,7 +248,7 @@ impl ScoreAuction {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct PackageBid {
     pub(crate) inner: core::PackageBid,
@@ -296,7 +296,7 @@ impl PackageBid {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct VcgProcurementResult {
     inner: core::VcgProcurementResult,
@@ -352,7 +352,7 @@ impl VcgProcurementResult {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct MoralHazardEscrow {
     inner: core::MoralHazardEscrow,
@@ -412,7 +412,7 @@ impl MoralHazardEscrow {
     }
 }
 
-#[pyclass(module = "vickrey._vickrey", frozen)]
+#[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ReserveScoreResult {
     inner: core::ReserveScoreResult,
@@ -482,7 +482,7 @@ fn procure_vcg(
 ) -> PyResult<VcgProcurementResult> {
     let core_bids: Vec<core::PackageBid> = bids.into_iter().map(|b| b.inner).collect();
     let inner = py
-        .allow_threads(|| core::procure_vcg(&tasks, &core_bids, reserve_cost_per_task))
+        .detach(|| core::procure_vcg(&tasks, &core_bids, reserve_cost_per_task))
         .map_err(to_py_err)?;
     Ok(VcgProcurementResult { inner })
 }
