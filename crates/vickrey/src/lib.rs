@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 //! Multi-attribute subagent procurement auctions (Yeon-Koo Che 1993 second-score rule),
 //! combinatorial multi-task VCG procurement with Clarke pivot payments, and Holmström–Laffont
 //! limited-liability anti-shirking escrows under noisy verification.
@@ -42,7 +43,12 @@ pub enum VickreyError {
     InvalidLatencyWeight(f64),
     /// The exponent `name` has a `value` outside `(0, 4]` or not finite.
     #[error("invalid exponent '{name}': {value} (must be finite and in (0, 4])")]
-    InvalidExponent { name: &'static str, value: f64 },
+    InvalidExponent {
+        /// Exponent parameter name.
+        name: &'static str,
+        /// Exponent value given.
+        value: f64,
+    },
     /// `reserve_score` is NaN or infinite. Holds the value.
     #[error("invalid reserve_score: {0} (must be finite)")]
     InvalidReserveScore(f64),
@@ -66,13 +72,28 @@ pub enum VickreyError {
     DuplicateBidderId(String),
     /// Bid `id` has a quality `value` outside `[0, 1]` or not finite.
     #[error("invalid bid quality for '{id}': {value} (must be finite and in [0, 1])")]
-    InvalidBidQuality { id: String, value: f64 },
+    InvalidBidQuality {
+        /// Bidder id.
+        id: String,
+        /// Quality value given.
+        value: f64,
+    },
     /// Bid `id` has a latency `value` that is negative or not finite.
     #[error("invalid bid latency for '{id}': {value} (must be finite and >= 0)")]
-    InvalidBidLatency { id: String, value: f64 },
+    InvalidBidLatency {
+        /// Bidder id.
+        id: String,
+        /// Latency value given.
+        value: f64,
+    },
     /// Bid or package `id` has an ask `value` that is negative or not finite.
     #[error("invalid ask price/cost for '{id}': {value} (must be finite and >= 0)")]
-    InvalidAskPrice { id: String, value: f64 },
+    InvalidAskPrice {
+        /// Bidder or package id.
+        id: String,
+        /// Ask price given.
+        value: f64,
+    },
     /// The task list is empty, has more than 16 tasks, or has duplicate or empty names. Holds the task count.
     #[error("VCG procurement requires 1..={MAX_VCG_TASKS} unique non-empty tasks (got {0})")]
     InvalidTaskSet(usize),
@@ -84,13 +105,21 @@ pub enum VickreyError {
     DuplicatePackageId(String),
     /// Package `package_id` has an empty task list or names a task outside the procurement.
     #[error("package '{package_id}' references unknown or empty task list")]
-    InvalidPackageTasks { package_id: String },
+    InvalidPackageTasks {
+        /// Package id.
+        package_id: String,
+    },
     /// `reserve_cost_per_task` is NaN, infinite or not positive. Holds the value.
     #[error("invalid reserve_cost_per_task: {0} (must be finite and > 0)")]
     InvalidReserveTaskCost(f64),
     /// The escrow costs need `0 <= shirk < honest`, both finite.
     #[error("invalid escrow cost parameters: honest_cost={honest}, shirk_cost={shirk} (require finite 0 <= shirk < honest)")]
-    InvalidEscrowCosts { honest: f64, shirk: f64 },
+    InvalidEscrowCosts {
+        /// Honest effort cost given.
+        honest: f64,
+        /// Shirking cost given.
+        shirk: f64,
+    },
     /// `max_slash_bond` is NaN, infinite or negative. Holds the value.
     #[error("invalid max_slash_bond: {0} (must be finite and >= 0)")]
     InvalidSlashBond(f64),
@@ -99,7 +128,12 @@ pub enum VickreyError {
     InvalidAuditProbability(f64),
     /// The verifier's error rates `fp` and `fn_rate` must each be in `[0, 1)` with `1 - fp - fn_rate > 0`, so a pass is evidence of honest work.
     #[error("invalid verifier error rates: fp_rate={fp}, fn_rate={fn_rate} (require [0, 1) and 1 - fp - fn > 0)")]
-    UninformativeVerifier { fp: f64, fn_rate: f64 },
+    UninformativeVerifier {
+        /// False-positive rate given.
+        fp: f64,
+        /// False-negative rate given.
+        fn_rate: f64,
+    },
     /// `audit_cost` is NaN, infinite or not positive. Holds the value.
     #[error("invalid audit_cost: {0} (must be finite and > 0)")]
     InvalidAuditCost(f64),

@@ -1,3 +1,6 @@
+#![warn(missing_docs)]
+//! Python bindings for `vickrey` second-score auctions, Myerson reserves, VCG procurement, and escrows.
+
 use std::collections::BTreeMap;
 
 use pyo3::exceptions::PyValueError;
@@ -10,6 +13,7 @@ fn to_py_err(err: core::VickreyError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
+/// Multi-attribute `(quality, latency, ask_price)` bid for `ScoreAuction`.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AttributeBid {
@@ -53,6 +57,7 @@ impl AttributeBid {
     }
 }
 
+/// Scored and eligibility-checked bid entry in `ScoreAuctionResult`.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ScoredCandidate {
@@ -89,6 +94,7 @@ impl ScoredCandidate {
     }
 }
 
+/// Winner, second-score clearing payment, information rent, and ranked candidates.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ScoreAuctionResult {
@@ -155,6 +161,7 @@ impl ScoreAuctionResult {
     }
 }
 
+/// Yeon-Koo Che (1993) multi-attribute second-score procurement auction.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ScoreAuction {
@@ -248,6 +255,7 @@ impl ScoreAuction {
     }
 }
 
+/// All-or-nothing multi-task package bid for `procure_vcg`.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct PackageBid {
@@ -296,6 +304,7 @@ impl PackageBid {
     }
 }
 
+/// Winning packages, VCG payments, social cost, total spend, and overpayment ratio.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct VcgProcurementResult {
@@ -352,6 +361,7 @@ impl VcgProcurementResult {
     }
 }
 
+/// Anti-shirking base payment, audit pass bonus, slash bond, and expected cost.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct MoralHazardEscrow {
@@ -412,6 +422,7 @@ impl MoralHazardEscrow {
     }
 }
 
+/// Exact discrete Myerson-optimal reserve score, expected surplus, and sale probability.
 #[pyclass(module = "vickrey._vickrey", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ReserveScoreResult {
