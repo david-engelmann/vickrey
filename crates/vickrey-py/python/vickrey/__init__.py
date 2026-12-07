@@ -16,6 +16,8 @@ from ._vickrey import (
     procure_vcg,
 )
 
+__version__ = "0.4.0"
+
 __all__ = [
     "AttributeBid",
     "MoralHazardEscrow",

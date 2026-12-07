@@ -5,6 +5,7 @@ All notable changes to `vickrey` are documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Launch-readiness packaging & polish: `crates/vickrey/LICENSE` for clean `.crate` archives, Python package `__version__`, live CI badge in `README.md`, automated GitHub Release artifact upload in `release.yml`.
 - Upgraded `vickrey-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, refreshed `assets/demo.svg` via `docs/demo/capture.py`, and corrected the `benchmarks/bench_procurement_auction.py` docstring attribution to Holmström and Laffont.
 
 

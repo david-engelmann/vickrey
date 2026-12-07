@@ -195,3 +195,8 @@ def test_empirical_score_atoms_and_validation() -> None:
         vickrey.optimal_reserve_score([(0.5, 1.0)], 0)
     with pytest.raises(ValueError):
         vickrey.empirical_score_atoms([])
+
+def test_version() -> None:
+    import vickrey
+    assert isinstance(vickrey.__version__, str)
+    assert vickrey.__version__ == "0.4.0"

@@ -17,6 +17,8 @@ __all__ = [
     "procure_vcg",
 ]
 
+__version__: str
+
 @final
 class AttributeBid:
     def __new__(
