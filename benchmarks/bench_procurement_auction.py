@@ -1,7 +1,7 @@
 """Benchmark: 4,000 subagent procurement episodes with strategic shading & model-downgrade shirking.
 
 Compares:
-  1. `vickrey` (Che second-score auction + Holmström–Assize anti-shirking escrow)
+  1. `vickrey` (Che second-score auction + Holmström and Laffont anti-shirking escrow)
   2. Lowest-Ask Routing (picks lowest quoted price without quality/escrow — suffers 100% shirking)
   3. Unverified First-Score Routing (pays quoted ask without anti-shirking bond — contractors shirk!)
 """
