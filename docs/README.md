@@ -7,7 +7,7 @@ This folder documents the `vickrey` crate and its Python bindings. Every page na
 | [api.md](./api.md) | Each public type and function, its inputs, its result fields and the errors it returns |
 | [how-it-works.md](./how-it-works.md) | The quickstart auction worked by hand, checked against `ScoreAuction.clear` |
 | [../examples/README.md](../examples/README.md) | Every runnable example and what it shows |
-| [../README.md](../README.md) | What the crate does, a run from a clone with its real output, and the scope table |
+| [../README.md](../README.md) | Plain-English overview, benchmark chart, quickstart, and suite links |
 | [../crates/vickrey/examples/quickstart.rs](../crates/vickrey/examples/quickstart.rs) | The Rust example shown in the README |
 | [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
 | [../examples/reserve_score.py](../examples/reserve_score.py) | `optimal_reserve_score` for 1, 2 and 6 bidders, `empirical_score_atoms`, and a one-bidder auction with and without the reserve |

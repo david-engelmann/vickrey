@@ -1,6 +1,6 @@
 # vickrey examples
 
-Each script runs as is with the virtual environment from the [README's Python install](../README.md#python-build-from-a-clone) active, for example `python examples/quickstart.py`. The README shows the output of the first two scripts, and this page shows the output of the others.
+Each script runs as is with the virtual environment from the [README's Python install](../README.md#install--docs) active, for example `python examples/quickstart.py`. The README shows the output of the first two scripts, and this page shows the output of the others.
 
 | Script | What it shows |
 | :--- | :--- |

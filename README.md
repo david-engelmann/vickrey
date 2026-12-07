@@ -1,6 +1,6 @@
 <div align="center">
 
-![vickrey, second-score auctions and moral-hazard escrows](./assets/banner.jpg)
+![vickrey, second-score procurement auctions and anti-shirking escrows](./assets/banner.jpg)
 
 # vickrey
 

@@ -1,6 +1,6 @@
 # How a vickrey auction clears
 
-This page works the README's quickstart auction by hand, using the second-score rule from the README's [Why section](../README.md#why-vickrey-exists). The Python block at the end prints every number below and checks it against `ScoreAuction.clear`.
+This page works the README's quickstart auction by hand, using the second-score rule from the README's [The Problem](../README.md#the-problem). The Python block at the end prints every number below and checks it against `ScoreAuction.clear`.
 
 ## Valuation and score
 

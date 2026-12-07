@@ -6,9 +6,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/vickrey"
-description = "Multi-attribute Che score auctions, combinatorial DAG VCG procurement, and moral-hazard escrows"
+description = "Second-score subagent auctions and slashable escrow bonds to stop quote padding and lazy execution"
 readme = "../../README.md"
-keywords = ["auctions", "vcg", "mechanism-design", "escrow", "economics"]
+keywords = ["ai-agents", "auctions", "vcg", "escrow", "mechanism-design"]
 categories = ["algorithms", "mathematics", "science"]
 
 [dependencies]

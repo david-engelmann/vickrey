@@ -5,12 +5,12 @@ build-backend = "maturin"
 [project]
 name = "vickrey"
 version = "0.4.0"
-description = "Multi-attribute Che score auctions, combinatorial DAG VCG procurement, and moral-hazard escrows"
+description = "Second-score subagent auctions and slashable escrow bonds to stop quote padding and lazy execution"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
 authors = [{ name = "David Engelmann" }]
-keywords = ["auctions", "vcg", "agent-economics", "mechanism-design", "procurement"]
+keywords = ["ai-agents", "auctions", "vcg", "escrow", "mechanism-design"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
