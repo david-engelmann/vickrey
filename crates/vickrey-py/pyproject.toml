@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "vickrey"
 version = "0.4.0"
-description = "Pick the best agent bid and verify delivery"
+description = "Pick the best agent bid and verify delivery using truthful VCG auctions and refundable deposits"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }

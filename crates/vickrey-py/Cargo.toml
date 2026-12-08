@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for vickrey: pick the best agent bid and verify delivery"
+description = "Python bindings for vickrey: pick the best agent bid and verify delivery using truthful VCG auctions and refundable deposits"
 publish = false
 
 [lib]
