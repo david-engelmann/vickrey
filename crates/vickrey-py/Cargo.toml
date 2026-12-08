@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for vickrey: second-score subagent auctions and slashable escrow bonds to stop quote padding and lazy execution"
+description = "Python bindings for vickrey: pick the best agent bid and verify delivery"
 publish = false
 
 [lib]

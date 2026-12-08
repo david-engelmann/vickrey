@@ -1,10 +1,10 @@
 <div align="center">
 
-![vickrey, second-score procurement auctions and anti-shirking escrows](./assets/banner.jpg)
+![vickrey, agent bidding and delivery verification](./assets/banner.jpg)
 
 # vickrey
 
-**Select subagent vendors using second-score auctions (so padding quotes never helps) and slashable escrow bonds (so cutting corners loses money).**
+**Pick the best agent bid and verify delivery**
 
 [![CI](https://github.com/david-engelmann/vickrey/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/vickrey/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/vickrey-py/pyproject.toml)
@@ -21,7 +21,7 @@
 
 If you simply route jobs to the cheapest bid, subagents cut corners on unseen quality (`100%` shirking in our test). If you pick the highest first-score bid and pay their asking price, vendors learn to inflate quotes above cost (`+1.36/job` overcharge in `scalepan` Q9).
 
-`vickrey` combines **second-score payment rules** (the winner matches the runner-up's net offer score, making truthful bidding dominant) with **minimal slashable escrow bonds** (making high-effort delivery strictly profitable while lazy delivery gets slashed).
+`vickrey` combines **runner-up pricing** (the winner gets the runner-up's net offer value, so bidding honest costs is best) with **minimal refundable delivery deposits** (making high-effort delivery pay off while lazy delivery forfeits the deposit).
 
 ## Did It Actually Work?
 
@@ -31,7 +31,7 @@ If you simply route jobs to the cheapest bid, subagents cut corners on unseen qu
 
 | Mechanism (4,000 episodes / `scalepan` Q9) | Shirking Rate | Lying Profit (`scalepan`) | Buyer Net Surplus |
 | :--- | :--- | :--- | :--- |
-| **`vickrey` (2nd-score + Escrow)** | **0.0%** | **0.0000** *(1.0x bid best)* | **+94.19** |
+| **`vickrey` (Runner-up + Deposit)** | **0.0%** | **0.0000** *(1.0x bid best)* | **+94.19** |
 | Unverified First-Score | 100.0% | +1.3580 *(1.5x markup pays)* | +46.35 |
 | Lowest-Ask Routing | 100.0% | n/a | +41.98 |
 
@@ -103,18 +103,18 @@ python3 -m venv .venv
 
 | Library | What it does |
 | :--- | :--- |
-| [`chow`](https://github.com/david-engelmann/chow) | Route each agent action to the cheapest check that pays for itself |
-| [`wald`](https://github.com/david-engelmann/wald) | Stop eval runs early without inflating false alarms |
-| [`brierbook`](https://github.com/david-engelmann/brierbook) | Combine multiple AI judges while down-weighting correlated clones |
-| [`kantor`](https://github.com/david-engelmann/kantor) | Pack the highest-value context into a token budget while cutting duplicates and broken deps |
-| [`deror`](https://github.com/david-engelmann/deror) | Share scarce locks across agents without starvation or circular deadlocks |
-| [`pigou`](https://github.com/david-engelmann/pigou) | Prioritize high-value agent requests during traffic spikes to stop 429 retry storms |
-| [`weitzman`](https://github.com/david-engelmann/weitzman) | Order expensive model/tool calls and stop once you have a good-enough answer |
-| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Measure which workflow steps actually earn their cost and prune deadweight |
-| **`vickrey`** *(this repo)* | Pick subagent contractors using second-score auctions and anti-shirking escrows |
-| [`kamenica`](https://github.com/david-engelmann/kamenica) | Compress noisy telemetry into compact signals and audit framing bias |
-| [`walras`](https://github.com/david-engelmann/walras) | Balance shared GPU, context, and reviewer budgets across competing agent teams |
-| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmark suite showing where each library beats simple baselines and where it does not |
+| [`chow`](https://github.com/david-engelmann/chow) | Decide when to trust, verify, or block agent actions |
+| [`wald`](https://github.com/david-engelmann/wald) | Early stopping for evals without false-alarm inflation |
+| [`brierbook`](https://github.com/david-engelmann/brierbook) | Aggregate AI judge scores while discounting duplicate models |
+| [`kantor`](https://github.com/david-engelmann/kantor) | Pack the highest-value chunks into an LLM context budget |
+| [`deror`](https://github.com/david-engelmann/deror) | Fair lock and slot scheduling for multi-agent systems |
+| [`pigou`](https://github.com/david-engelmann/pigou) | Priority admission and backpressure for AI agent fleets |
+| [`weitzman`](https://github.com/david-engelmann/weitzman) | Pick which model or tool to try next |
+| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Find which steps in an agent pipeline actually matter |
+| **`vickrey`** *(this repo)* | Pick the best agent bid and verify delivery |
+| [`kamenica`](https://github.com/david-engelmann/kamenica) | Compress agent telemetry and catch misleading summaries |
+| [`walras`](https://github.com/david-engelmann/walras) | Share GPU, token, and review budgets across agent teams |
+| [`scalepan`](https://github.com/david-engelmann/scalepan) | Honest benchmarks comparing agent-economics libraries against simple baselines |
 
 ## License
 

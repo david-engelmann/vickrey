@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "vickrey"
 version = "0.4.0"
-description = "Second-score subagent auctions and slashable escrow bonds to stop quote padding and lazy execution"
+description = "Pick the best agent bid and verify delivery"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }

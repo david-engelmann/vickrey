@@ -18,7 +18,7 @@
   <rect x="128.0" y="201.7" width="78" height="178.3" rx="6" fill="#10B981"/>
   <text x="167.0" y="175.7" text-anchor="middle" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">+94.2</text>
   <text x="167.0" y="192.7" text-anchor="middle" fill="#6EE7B7" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">0% shirk · $16.84 spend</text>
-  <text x="167.0" y="402" text-anchor="middle" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">vickrey + Escrow</text>
+  <text x="167.0" y="402" text-anchor="middle" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">vickrey + Deposit</text>
   <rect x="260.0" y="292.3" width="78" height="87.7" rx="6" fill="#EF4444"/>
   <text x="299.0" y="266.3" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">+46.4</text>
   <text x="299.0" y="283.3" text-anchor="middle" fill="#FCA5A5" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">100% shirk</text>
@@ -28,10 +28,10 @@
   <text x="431.0" y="291.5" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">100% shirk</text>
   <text x="431.0" y="402" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Lowest-Ask Routing</text>
   <rect x="572" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
-  <text x="594" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">Can a Subagent Profit by Overcharging? (scalepan Q9)</text>
+  <text x="594" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">Can a Bidder Profit by Overcharging? (scalepan Q9)</text>
 
-  <text x="594" y="165" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">vickrey (VCG / 2nd-Score)</text>
-  <text x="594" y="181" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Pays runner-up&#x27;s offer score</text>
+  <text x="594" y="165" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">vickrey (Runner-up)</text>
+  <text x="594" y="181" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Matches next-best offer</text>
   <rect x="766" y="154" width="164" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
   <rect x="766" y="154" width="4.0" height="24" rx="5" fill="#10B981"/>
   <text x="780.0" y="170" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">0.0000 extra gain</text>
@@ -44,6 +44,6 @@
   <text x="766" y="285" fill="#FCA5A5" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5">Rewards inflating asks by 1.5x at buyer&#x27;s expense</text>
   <rect x="594" y="344" width="476" height="86" rx="8" fill="#064E3B" fill-opacity="0.45" stroke="#10B981" stroke-width="1"/>
   <text x="608" y="366" fill="#6EE7B7" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Why Both Halves Matter</text>
-  <text x="608" y="386" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">1. Second-score pricing stops vendors from padding quotes.</text>
-  <text x="608" y="404" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">2. Slashable escrow bonds make lazy execution lose money.</text>
+  <text x="608" y="386" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">1. Runner-up pricing stops vendors from overcharging.</text>
+  <text x="608" y="404" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">2. Refundable delivery deposits make lazy execution lose money.</text>
 </svg>
