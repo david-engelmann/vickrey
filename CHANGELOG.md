@@ -9,6 +9,14 @@ All notable changes to `vickrey` are documented in this file.
 - Upgraded `vickrey-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, refreshed `assets/demo.svg` via `docs/demo/capture.py`, and corrected the `benchmarks/bench_procurement_auction.py` docstring attribution to Holmström and Laffont.
 
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+- Switched relative `README.md` asset and documentation links to canonical GitHub URLs so images and links render on `crates.io` and PyPI.
+
+### Changed
+- Added `homepage` metadata to `crates/vickrey/Cargo.toml` and updated `Cargo.lock` (`serde` / `serde_core` `1.0.230`).
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
