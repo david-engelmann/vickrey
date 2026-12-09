@@ -9,6 +9,11 @@ All notable changes to `vickrey` are documented in this file.
 - Upgraded `vickrey-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, refreshed `assets/demo.svg` via `docs/demo/capture.py`, and corrected the `benchmarks/bench_procurement_auction.py` docstring attribution to Holmström and Laffont.
 
 
+## [0.4.2] - 2026-12-09
+
+### Documentation
+- Added one-line `pip install vickrey` and `cargo add vickrey` install commands to the top of the `README.md` quickstart, `docs/README.md`, and `docs.rs` crate docs.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed

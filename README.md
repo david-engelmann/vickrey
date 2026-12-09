@@ -44,6 +44,11 @@ If you simply route jobs to the cheapest bid, subagents cut corners on unseen qu
 
 ## 30-Second Quickstart
 
+```sh
+pip install vickrey   # Python 3.9+ (prebuilt wheels)
+cargo add vickrey   # Rust
+```
+
 **Rust:**
 
 ```sh

@@ -4,6 +4,14 @@
 //! combinatorial multi-task VCG procurement with Clarke pivot payments, and Holmström–Laffont
 //! limited-liability anti-shirking escrows under noisy verification.
 //!
+//! # Install
+//!
+//! ```sh
+//! cargo add vickrey
+//! ```
+//!
+//! Python bindings are available via `pip install vickrey` (`import vickrey`).
+//!
 //! # Quickstart
 //!
 //! ```rust
