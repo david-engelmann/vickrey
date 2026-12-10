@@ -199,4 +199,4 @@ def test_empirical_score_atoms_and_validation() -> None:
 def test_version() -> None:
     import vickrey
     assert isinstance(vickrey.__version__, str)
-    assert vickrey.__version__ == "0.4.2"
+    assert vickrey.__version__ == "0.4.3"
