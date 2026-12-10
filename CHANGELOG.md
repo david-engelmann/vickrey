@@ -2,6 +2,12 @@
 
 All notable changes to `vickrey` are documented in this file.
 
+## [0.4.3] - 2026-12-10
+
+### Changed
+- Updated `README.md` (`Did It Actually Work`) and `assets/money-shot.svg` with strong-baseline `scalepan` v0.5 margins, multi-seed spreads, and honest verdicts.
+- Removed the redundant `package.homepage` key from `crates/vickrey/Cargo.toml` to eliminate the Cargo manifest warning.
+
 ## [Unreleased]
 
 ### Changed
@@ -43,8 +49,8 @@ All notable changes to `vickrey` are documented in this file.
   the single-bidder closed form. Benchmark refreshed with a
   reserve leg: under the i.i.d. pooled-score model the
   optimum is 83.00 vs the legacy 10.00 (exact surplus 93.91),
-  while the episode simulation — recorded alongside, not
-  hidden — shows the reserve non-binding in episodes because
+  while the episode simulation - recorded alongside, not
+  hidden - shows the reserve non-binding in episodes because
   vendor profiles are stratified rather than i.i.d. (94.19 at
   either reserve). Test counts: **16 Rust** (3 unit + 13
   integration, plus 1 doc test), **12 Python**.
@@ -65,7 +71,7 @@ All notable changes to `vickrey` are documented in this file.
   `crates/vickrey/tests/phase1_oracles.rs`.
 
 ### Added
-- Phase 1 correctness hardening (brief §5, gates G1–G4): DSIC (zero
+- Phase 1 correctness hardening (brief §5, gates G1-G4): DSIC (zero
   profitable unilateral misreport) on 1,000 random second-score
   instances and 300 VCG instances, `procure_vcg` social cost and
   Clarke pivot payments vs brute-force subset enumeration on 1,000
@@ -84,4 +90,4 @@ All notable changes to `vickrey` are documented in this file.
 ### Added
 - Yeon-Koo Che (1993) dominant-strategy truthful multi-attribute Second-Score Auction (`ScoreAuction`, `AttributeBid`, `ScoreAuctionResult`) with `pickle` binary snapshots.
 - Exact combinatorial XOR multi-task VCG procurement solver with Clarke pivot payments (`PackageBid`, `procure_vcg -> VcgProcurementResult`).
-- Holmström (1979) / Laffont–Martimort limited-liability anti-shirking escrow designer (`design_escrow`, `optimize_escrow_schedule -> MoralHazardEscrow`) for noisy `chow`-style verifiers.
+- Holmström (1979) / Laffont-Martimort limited-liability anti-shirking escrow designer (`design_escrow`, `optimize_escrow_schedule -> MoralHazardEscrow`) for noisy `chow`-style verifiers.
