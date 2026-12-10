@@ -28,19 +28,21 @@ If you simply route jobs to the cheapest bid, subagents cut corners on unseen qu
 
 ## Did It Actually Work?
 
-**Yes: 0% contractor shirking (+94.2 vs +46.4 buyer surplus) and 0.0000 profit from inflating bids across all tested cost grids.**
+**Verdict: Loss against honest non-shirking contractors (`94.20` vs `96.34`, `-2.15`, `-----`), and Win when contractors shirk or shade bids (`94.20` vs `46.34`, `+47.86`, `+++++`; `0.0000` lying regret across `3/3` cost grids in `R6`).**
 
-![vickrey procurement value and truthful bidding](https://raw.githubusercontent.com/david-engelmann/vickrey/main/assets/money-shot.svg)
+![vickrey honest baseline trade-off vs anti-shirking regime](https://raw.githubusercontent.com/david-engelmann/vickrey/main/assets/money-shot.svg)
 
-| Mechanism (4,000 episodes / `scalepan` Q9) | Shirking Rate | Lying Profit (`scalepan`) | Buyer Net Surplus |
-| :--- | :--- | :--- | :--- |
-| **`vickrey` (Runner-up + Deposit)** | **0.0%** | **0.0000** *(1.0x bid best)* | **+94.19** |
-| Unverified First-Score | 100.0% | +1.3580 *(1.5x markup pays)* | +46.35 |
-| Lowest-Ask Routing | 100.0% | n/a | +41.98 |
+In the pre-registered [`scalepan` v0.5 audit](https://github.com/david-engelmann/scalepan/blob/main/docs/results.md) (5 fixed SplitMix64 seeds x 2,000 procurement episodes):
 
-**When it helps vs. when it does not:**
-- **Confirmed across all 3 spreads (`scalepan` R6):** Under `vickrey` VCG, empirical regret from bidding truthfully is `0.0000`, whereas first-price rewards bid inflation (`+0.70` to `+1.37`/job).
-- **Important nuance on reserves:** Choosing the Myerson reserve matters only when contractor offers fall near your walk-away floor. In stratified high-quality pools (`latest.json`), lifting the reserve from `10` to `83` was non-binding (`94.19` surplus either way).
+| Mechanism & Regime (5-seed mean) | Mean Buyer Surplus | Shirk Rate | Margin (`vickrey` - Baseline, 5 Seeds) | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| **Honest-Agent First-Score (`0%` shirking)** *(strongest if trusted)* | **96.34** | 0.0% | **`-2.15`** (`-2.18` to `-2.09`, `-----`) | **Loss** |
+| **`vickrey` (Che second-score + escrow)** | **94.20** | **0.0%** | reference | Depends on threat model |
+| Strategic Unverified First-Score (`100%` shirking) | 46.34 | 100.0% | **`+47.86`** (`+47.83` to `+47.89`, `+++++`) | **Win** |
+
+**Assumptions & when to use it:**
+- **Escrow is an insurance tax against honest pools:** When workers/subagents are trusted or first-party (no model-downgrade shirking or strategic ask padding), running randomized audits and escrow bonds costs `-2.15` per episode for zero benefit (**Loss**).
+- **When external vendors can shirk (`scalepan` Q9/R6 + v0.5):** When third-party vendors can deliver cheaper low-quality outputs unless penalized, `vickrey` forces `0%` shirking (`+47.86` surplus gain) and `0.0000` lying profit vs `+0.70` to `+1.37`/job under first-price.
 
 ## 30-Second Quickstart
 
