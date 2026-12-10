@@ -6,7 +6,6 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/vickrey"
-homepage = "https://github.com/david-engelmann/vickrey"
 description = "Pick the best agent bid and verify delivery using truthful VCG auctions and refundable deposits"
 readme = "../../README.md"
 keywords = ["ai-agents", "auctions", "vcg", "escrow", "mechanism-design"]
